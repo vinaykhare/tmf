@@ -29,7 +29,10 @@ upstream, so SOM's resource-activation step stays stubbed.
 
 - [x] **M0 — repo & progress foundation** (2026-12-08): this repo (`vinaykhare/tmf`); upstream pinned at
       `23e0b1198414f590ba41ca6c60fe8c163429eaf1`; `README.md` + `PROGRESS.md` + `.gitignore`;
-      `oda-precheck.ps1` moved out of the upstream clone into `scripts/`; GitHub Pages for `notes/oda-notes.html`.
+      `oda-precheck.ps1` moved out of the upstream clone into `scripts/`; pushed to `vinaykhare/tmf`
+      (commit `25e3525` on top of the repo's initial `c3528ab`, which added the GPL-3.0 LICENSE — kept).
+      GitHub Pages for `notes/oda-notes.html` is pending enablement in the repo's Settings
+      (Deploy from branch: `main`, root).
 - [ ] **M1 — recover the SOM mock**: start the kind node (`podman start kind-control-plane`); dump in-cluster
       artifacts from `components` to `components/som/mock-original.yaml`. Note: verified state 2026-12-07 shows
       **no component deployed**, so if the namespace is empty, rebuild the mock from `notes/faq.txt`

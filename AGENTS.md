@@ -14,8 +14,12 @@ Upstream already has, and you should read before touching that subtree:
 
 ## Do not push to upstream
 
-`oda-canvas/` is a clone of the public TM Forum repo on `main`. Treat it as **read-only for git**: no commits, pushes, or branch changes there without explicit user confirmation. Keep local work in this workspace root (`notes/`, new files) or ask for a fork/branch first.
-The only expected local diff is `installation/oda-precheck.ps1` (untracked helper).
+`oda-canvas/` is a clone of the public TM Forum repo on `main`. Treat it as **read-only for git**: no commits, pushes, or branch changes there without explicit user confirmation. Keep local work in this workspace root (`notes/`, `scripts/`, `components/`, new files) or ask for a fork/branch first.
+**The clone must stay clean** — the `oda-precheck.ps1` helper was moved out of it into `scripts/` (2026-12-08); `git status` in `oda-canvas/` should show nothing.
+
+## Workspace repo (since 2026-12-08)
+
+This workspace root is a git repo: `https://github.com/vinaykhare/tmf` (public, GPL-3.0). `oda-canvas/` is gitignored and **pinned to `23e0b1198414f590ba41ca6c60fe8c163429eaf1`** (chart 1.2.5) — the pin is recorded in `README.md` and reproduced by `scripts/setup.ps1`. Progress is logged in `PROGRESS.md`; the web runbook is served from this repo via GitHub Pages at `notes/oda-notes.html` (main branch root), so committed `notes/extracted/runbook.json` + `architecture.json` must stay in sync with their sources.
 
 ## Local environment (verified)
 
