@@ -1,0 +1,67 @@
+1. Core Concepts & Architecture
+Q1: Is ODA Canvas a web application with a single central dashboard?
+No. ODA Canvas is a cloud-native execution environment (PaaS layer) built on top of Kubernetes. While standard Kubernetes knows how to run generic containers (Pod, Service, Deployment), ODA Canvas teaches Kubernetes to understand TM Forum standards. It runs background operators that watch TM Forum resources and automatically configure routing (Istio), identity/roles (Keycloak), and service registration (MongoDB Resource Inventory). You can, however, open the UIs and APIs of the supporting services running inside it (such as Keycloak).
+Q2: What are the *.oda.tmforum.org CRDs, and what do they do?
+Custom Resource Definitions (CRDs) extend Kubernetes with domain-specific object types. When you deploy an ODA Component, Canvas operators translate these CRDs into infrastructure configurations:
+CRD (*.oda.tmforum.org)	Purpose	Watching Operator / Action
+components	Root blueprint of an ODA Business Component (core workloads, exposed/dependent APIs, security).	component-operator orchestrates child resources and lifecycle status.
+exposedapis	Declares TM Forum Open APIs (e.g., TMF633, TMF641) the component provides.	api-operator-istio generates Istio VirtualService routes.
+dependentapis	Declares Open APIs the component consumes from other components.	Tracks dependencies and configures service discovery.
+identityconfigs	Defines required security roles, scopes, and OAuth/OIDC settings.	identityconfig-operator-keycloak provisions clients and roles in Keycloak.
+secretsmanagements	Declares secrets/credentials required by the component.	canvas-smanop integrates with Vault or Kubernetes Secrets.
+publishednotifications / subscribednotifications	Defines event streams published or consumed by the component.	Configures event broker topics and subscriptions.
+availabilitypolicies	Specifies high-availability and disruption tolerances.	pdb-management-operator creates Kubernetes Pod Disruption Budgets.
+Q3: Why does Podman Desktop show Canvas pods under "Kubernetes" while "Podman Pods" is empty?
+Kind (Kubernetes-in-Docker/Podman) runs your entire Kubernetes cluster inside one single container named kind-control-plane inside the Podman WSL VM. Inside that container runs an inner container runtime (containerd) hosting all the ODA Canvas pods. Because those pods belong to the nested Kubernetes cluster rather than Podman's native pod engine, Podman Desktop lists them under Kubernetes and leaves Podman Pods empty.
+2. Installation & Troubleshooting (Helm, Istio & Vault)
+Q4: Why did pre-install-check-istio fail with BackoffLimitExceeded?
+In a local Kind cluster, there is no cloud provider (AWS, Azure, GCP) to assign an external IP to LoadBalancer services, leaving istio-ingress stuck with EXTERNAL-IP as (pending).
+Switching istio-ingress to NodePort also fails because the ODA pre-install validation script explicitly checks for LoadBalancer or ClusterIP.
+Fix: Set istio-ingress to ClusterIP, which satisfies the validation check without waiting for a cloud IP:
+helm upgrade istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --set service.type=ClusterIP
+Q5: How do I clean up after a failed Helm install or a timed-out helm uninstall?
+If a Helm hook fails or hangs, leftover release secrets and jobs block subsequent helm install attempts. Force-clear the namespace before retrying:
+kubectl delete secret -n canvas -l owner=helm,name=canvas
+kubectl delete all --all -n canvas
+Q6: Why did canvas-smanop show CreateContainerConfigError (secret "canvas-vault-hc-secrets" not found)?
+Disabling HashiCorp Vault (--set=canvas-vault.enabled=false) removes the Vault secrets, but the Vault-backed Secrets Management Operator (canvas-smanop) still tries to mount canvas-vault-hc-secrets.
+Fix: Disable both Vault and the Secrets Management Operator during installation:
+helm install canvas oda-canvas/canvas-oda -n canvas --create-namespace --set=canvas-vault.enabled=false --set=secretsmanagement-operator.enabled=false
+(Note: Even if the canvas-smanop pod remains idle in CreateContainerConfigError due to sub-chart flag naming, Helm reaches STATUS: deployed and the rest of ODA Canvas functions normally.)
+3. Cluster Lifecycle & Persistence
+Q7: When I stop my machine and resume later, do I need to re-run the helm install commands?
+No. When helm install runs, it generates Kubernetes resources and saves them in Kubernetes' internal database (etcd) inside the kind-control-plane container, which persists on your Podman VM's virtual disk.
+To stop work: podman machine stop
+To resume work: podman machine start, wait ~30–60 seconds, and verify with kubectl get pods -n canvas.
+Q8: Can I see installed Helm charts directly in Podman Desktop?
+Podman Desktop displays the runtime Kubernetes objects created by Helm (Pods, Deployments, Services, ConfigMaps), not a dedicated Helm release list. To inspect Helm releases directly, run helm list -A in PowerShell (or connect a Kubernetes UI like Lens or k9s to your Kind context).
+4. Local Access, Credentials & Databases
+Q9: How do I access Canvas UIs, APIs, and databases locally without external LoadBalancer IPs?
+Use kubectl port-forward to tunnel local ports directly to internal cluster services:
+Service	Namespace	Port-Forward Command	Local Endpoint / Tool
+Keycloak	canvas	kubectl port-forward svc/canvas-keycloak 8080:8083 -n canvas	http://localhost:8080 (User: admin)
+Info Service	canvas	kubectl port-forward svc/info 8081:80 -n canvas	http://localhost:8081
+Resource Inventory	canvas	kubectl port-forward svc/resource-inventory 8082:80 -n canvas	http://localhost:8082
+PostgreSQL	canvas	kubectl port-forward svc/canvas-postgresql 5432:5432 -n canvas	DBeaver (localhost:5432, DB: postgres)
+MongoDB	canvas	kubectl port-forward svc/canvas-svcinv-mongodb 27017:27017 -n canvas	MongoDB Compass (localhost:27017)
+SOM Component	components	kubectl port-forward svc/som-catalog-service 8085:8080 -n components	http://localhost:8085/som-component/...
+Q10: How do I decode Kubernetes Secret passwords in PowerShell?
+PowerShell does not allow .NET static calls directly after a pipe (|). Wrap the kubectl call inside the base64 decoder expression:
+# Keycloak admin password
+[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-keycloak -o jsonpath="{.data.admin-password}")))
+
+# PostgreSQL superuser ('postgres') password
+[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-postgresql -o jsonpath="{.data.postgres-password}")))
+Q11: How do MongoDB concepts in Compass map to relational databases?
+If you inspect canvas-svcinv-mongodb in MongoDB Compass, use this mapping:
+Database → Relational Database (e.g., inventory or resourceInventory)
+Collection → Relational Table (groups of JSON records)
+Document → Relational Row (a single JSON record storing component metadata)
+Field / Key → Relational Column
+5. Deploying Business Components (SOM & Service Catalog)
+Q12: How do we deploy and test a Service Order Management (SOM) component on ODA Canvas?
+Package the workload and Component CRD: Deploy a standard Kubernetes Deployment and Service alongside an oda.tmforum.org/v1beta1 Component resource in the components namespace, declaring exposedAPIs for TMF633 (Service Catalog) and TMF641 (Service Ordering).
+Verify Canvas automation: Check that component-operator and api-operator-istio process the manifest:
+kubectl get components.oda.tmforum.org,exposedapis.oda.tmforum.org -n components
+kubectl get virtualservices -A
+Simulate CFS-to-RFS orders: Query /serviceSpecification (TMF633) to inspect CFS_Fiber_Broadband and its dependent RFS_FTTH_Access spec, then POST to /serviceOrder (TMF641) with "action": "add" (New activation) or "action": "delete" (Disconnect) to trigger the lifecycle workflows.

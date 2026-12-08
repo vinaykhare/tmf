@@ -1,0 +1,5091 @@
+{
+  "source": "ODA Notes.docx",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "style": "Heading1",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "Reference Material",
+      "runs": [
+        {
+          "text": "Reference Material",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "h1"
+    },
+    {
+      "type": "paragraph",
+      "style": "Heading2",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "About ODA Canvas on BASS",
+      "runs": [
+        {
+          "text": "About ODA Canvas on BASS",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "h2"
+    },
+    {
+      "type": "paragraph",
+      "style": null,
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "https://bass.netcracker.com/display/Analytics/ODA+Canvas",
+      "runs": [],
+      "role": "url"
+    },
+    {
+      "type": "paragraph",
+      "style": "Heading2",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "NC on TMF",
+      "runs": [
+        {
+          "text": "NC on TMF",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "h2"
+    },
+    {
+      "type": "paragraph",
+      "style": null,
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "https://www.tmforum.org/oda/directory/software-providers/directory/netcracker",
+      "runs": [],
+      "role": "url"
+    },
+    {
+      "type": "paragraph",
+      "style": "Heading1",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "Presentation Content",
+      "runs": [
+        {
+          "text": "Presentation Content",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "h1"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "What is ODA Canvas:",
+      "runs": [
+        {
+          "text": "What is ODA Canvas:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": true,
+      "list": true,
+      "level": 1,
+      "text": "Execution Environment (PaaS) built natively on top of Kubernetes.",
+      "runs": [
+        {
+          "text": "Execution Environment (PaaS)",
+          "bold": true,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " built natively on top of Kubernetes.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Think of it this way:",
+      "runs": [
+        {
+          "text": "Think of it this way:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Kubernetes knows how to manage generic containers, Pods, Deployments, and Services.",
+      "runs": [
+        {
+          "text": "Kubernetes knows how to manage generic containers, Pods, Deployments, and Services.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "ODA Canvas teaches Kubernetes how to speak TM Forum Open Digital Architecture. It adds intelligent controllers (operators) that automatically handle telecommunications-specific requirements: exposing standardized Open APIs (TMF620, TMF622, etc.), provisioning API gateways, wiring security policies, and managing service discovery.",
+      "runs": [
+        {
+          "text": "ODA Canvas teaches Kubernetes how to speak TM Forum Open Digital Architecture. It adds intelligent controllers (operators) that automatically handle telecommunications-specific requirements: exposing standardized Open APIs (TMF620, TMF622, etc.), provisioning API gateways, wiring security policies, and managing service discovery.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "",
+      "runs": [],
+      "role": "blank"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Canvas Design",
+      "runs": [
+        {
+          "text": "Canvas Design",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "CRDs:",
+      "runs": [
+        {
+          "text": "CRDs:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "In standard Kubernetes, you have default resources: Pod, Service, Ingress, Deployment.",
+      "runs": [
+        {
+          "text": "In standard Kubernetes, you have default resources: ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Pod",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ", ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Service",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ", ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Ingress",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ", ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Deployment",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ".",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": true,
+      "list": true,
+      "level": 2,
+      "text": "A Custom Resource Definition (CRD) extends Kubernetes with new, domain-specific object types. When you install ODA Canvas CRDs, Kubernetes gains a native understanding of TM Forum concepts.",
+      "runs": [
+        {
+          "text": "A ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Custom Resource Definition (CRD)",
+          "bold": true,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " extends Kubernetes with new, domain-specific object types. When you install ODA Canvas CRDs, Kubernetes gains a native understanding of TM Forum concepts.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Canvas Installation",
+      "runs": [
+        {
+          "text": "Canvas Installation",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "CTK for the Canvas",
+      "runs": [
+        {
+          "text": "CTK for the Canvas",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "TDD and BDD",
+      "runs": [
+        {
+          "text": "TDD and BDD",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "ODA Components",
+      "runs": [
+        {
+          "text": "ODA Components",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "ODA Component CTK",
+      "runs": [
+        {
+          "text": "ODA Component CTK",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "Heading1",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "Know names in NC for this",
+      "runs": [
+        {
+          "text": "Know names in NC for this",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "h1"
+    },
+    {
+      "type": "paragraph",
+      "style": null,
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "Manoj K Nair manoj.k.nair@netcracker.com",
+      "runs": [
+        {
+          "text": "Manoj K Nair ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "p"
+    },
+    {
+      "type": "paragraph",
+      "style": null,
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "Abinash Vishwakarma abinash.vishwakarma@NetCracker.com (SDNC India xseed)",
+      "runs": [
+        {
+          "text": "Abinash",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " Vishwakarma ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " (SDNC India ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "xseed",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ")",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "p"
+    },
+    {
+      "type": "paragraph",
+      "style": null,
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "Krishnan Varadarajan Villivakkam krishnan.villivakkam@netcracker.com created Bite Size learning sessions on TM Forum",
+      "runs": [
+        {
+          "text": "Krishnan Varadarajan Villivakkam ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " created Bite Size learning sessions on TM Forum",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "p"
+    },
+    {
+      "type": "paragraph",
+      "style": "Heading1",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "Canvas Installation Steps followed",
+      "runs": [
+        {
+          "text": "Canvas Installation ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Steps followed",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "h1"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Install podman from Software Center.",
+      "runs": [
+        {
+          "text": "Install ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "podman",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " from Software Center.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Install kind by executing the following command in poweshell:",
+      "runs": [
+        {
+          "text": "Install kind by executing the following command",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " in ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "poweshell",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ":",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "curl.exe -Lo \"$env:LOCALAPPDATA\\Microsoft\\WindowsApps\\kind.exe\" https://kind.sigs.k8s.io/dl/v0.22.0/kind-windows-amd64",
+      "runs": [
+        {
+          "text": "curl.exe -Lo ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\"$",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "env:LOCALAPPDATA",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\\Microsoft\\",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "WindowsApps",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\\",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "kind.exe",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\"",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Install kubectl by executing the following command in powershell:",
+      "runs": [
+        {
+          "text": "Install ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " by executing the following command",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " in ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "powershell",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ":",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "curl.exe -Lo \"$env:LOCALAPPDATA\\Microsoft\\WindowsApps\\kubectl.exe\" https://dl.k8s.io/release/v1.30.0/bin/windows/amd64/kubectl.exe",
+      "runs": [
+        {
+          "text": "curl.exe -Lo \"$",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "env:LOCALAPPDATA",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\\Microsoft\\",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "WindowsApps",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\\kubectl.exe",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\" https://dl.k8s.io/release/v1.30.0/bin/windows/amd64/kubectl.exe",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Install helm by executing the following command in powershell:",
+      "runs": [
+        {
+          "text": "Install helm by executing the following command in ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "powershell",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ":",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "curl.exe -Lo helm.zip https://get.helm.sh/helm-v3.15.0-windows-amd64.zip; Expand-Archive -Path helm.zip -DestinationPath . -Force; Move-Item -Path .\\windows-amd64\\helm.exe -Destination \"$env:LOCALAPPDATA\\Microsoft\\WindowsApps\\helm.exe\" -Force; Remove-Item -Recurse -Force helm.zip, windows-amd64",
+      "runs": [
+        {
+          "text": "curl.exe -Lo helm.zip https://get.helm.sh/helm-v3.15.0-windows-amd64.zip; Expand-Archive -Path helm.zip -",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "DestinationPath",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " .",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " -Force; Move-Item -Path .\\windows-amd64\\helm.exe -Destination \"$",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "env:LOCALAPPDATA",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\\Microsoft\\",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "WindowsApps",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\\helm.exe",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\" -Force; Remove-Item -Recurse -Force helm.zip, windows-amd64",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Start Podman with WSL",
+      "runs": [
+        {
+          "text": "Start ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Podman",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " with WSL",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "TMF Oda recommends 16GB of minimum RAM. But it observed that we can have 8gb ram with Kind.",
+      "runs": [
+        {
+          "text": "TMF Oda recommends 16GB of minimum RAM. But it observed that we can have 8gb ram with Kind.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "By default podman with wsl allocates 2gb to podman machine.",
+      "runs": [
+        {
+          "text": "By ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "default",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "podman",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " with ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "wsl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " allocates 2gb to ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "podman",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " machine.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Change it to 8gb by executing the following commands in powershell:",
+      "runs": [
+        {
+          "text": "Change it to 8gb by executing the following commands in ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "powershell",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ":",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Set-Content -Path \"$env:USERPROFILE\\.wslconfig\" -Value \"[wsl2]`nmemory=8GB\"",
+      "runs": [
+        {
+          "text": "Set-Content -Path \"$",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "env:USERPROFILE",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "\\.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "wslconfig",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "\" -Value \"[wsl2]`",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "nmemory",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "=8GB\"",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Validate the above set-content command execution with the result of following command:",
+      "runs": [
+        {
+          "text": "Validate the above set-content command execution with the result of following command:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Get-Content \"$env:USERPROFILE\\.wslconfig\"\n> Get-Content \"$env:USERPROFILE\\.wslconfig\"",
+      "runs": [
+        {
+          "text": "Get-Content \"$",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "env:USERPROFILE",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\\.",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "wslconfig",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\"",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "> Get-Content \"$",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "env:USERPROFILE",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\\.",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "wslconfig",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\"",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "[wsl2]",
+      "runs": [
+        {
+          "text": "[wsl2]",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "memory=8GB",
+      "runs": [
+        {
+          "text": "memory=8GB",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Start the podman machine ",
+      "runs": [
+        {
+          "text": "Start the ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "podman",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " machine ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Podman machine start",
+      "runs": [
+        {
+          "text": "Podman",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " machine start",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Validate the started machine with the output of following command:",
+      "runs": [
+        {
+          "text": "Validate the started machine with the output of following command:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "podman machine list",
+      "runs": [
+        {
+          "text": "podman",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " machine list",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "following command should not throw any connection error:",
+      "runs": [
+        {
+          "text": "following command should not throw any connection error:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "podman info",
+      "runs": [
+        {
+          "text": "podman",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " info",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "",
+      "runs": [],
+      "role": "blank"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "We need to tell kind to use Podman as its container runtime engine:",
+      "runs": [
+        {
+          "text": "W",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "e need to tell kind to use ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Podman",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " as its container runtime engine",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ":",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "If kind cluster is not created then:",
+      "runs": [
+        {
+          "text": "If kind cluster is not created then:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "$env:KIND_EXPERIMENTAL_PROVIDER=\"podman\"",
+      "runs": [
+        {
+          "text": "$",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "env:KIND",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "_EXPERIMENTAL_PROVIDER",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=\"",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "podman",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\"",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Use the following kind config file to create the Kind Cluster. \nSave it to your workspace:",
+      "runs": [
+        {
+          "text": "Use the following kind config file",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " to create the Kind Cluster",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ". ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Save it to your workspace:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "",
+      "runs": [],
+      "role": "blank"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "And execute the following command:\nkind create cluster --config kind-config.yaml",
+      "runs": [
+        {
+          "text": "And execute the following command:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "kind create cluster --config kind-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "config.yaml",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Else",
+      "runs": [
+        {
+          "text": "Else",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Run kind cluster with podman start kind-control-plane",
+      "runs": [
+        {
+          "text": "Run kind cluster with ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "podman",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " start kind-control-plane",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "This steps takes few minutes as it will download Kubernetes control plane image:\n",
+      "runs": [
+        {
+          "text": "This steps",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " takes few minutes as it will download Kubernetes control plane image:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": true,
+      "list": true,
+      "level": 0,
+      "text": "Before we install the ODA Canvas Helm charts, we need to add the required Helm repositories (jetstack for cert-manager, bitnami (needed for key dependencies like Keycloak and PostgreSQL used by the ODA Canvas), and istio provides service mesh for service to service communication).",
+      "runs": [
+        {
+          "text": "Before we install the ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "ODA Canvas",
+          "bold": true,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " Helm charts, we need to add the required Helm repositories (",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "jetstack",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " for cert-manager, ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "bitnami",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "(needed for key dependencies like ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Keycloak",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " and PostgreSQL used by the ODA Canvas)",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ", and ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "provides service mesh for service to service communication",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ").",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\thelm repo add jetstack https://charts.jetstack.io",
+      "runs": [
+        {
+          "text": "helm repo ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "add",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "jetstack",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\thelm repo add bitnami https://charts.bitnami.com/bitnami",
+      "runs": [
+        {
+          "text": "helm repo ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "add",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "bitnami",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " https://charts.bitnami.com/bitnami",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "helm repo add istio https://istio-release.storage.googleapis.com/charts",
+      "runs": [
+        {
+          "text": "helm repo ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "add",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " https://istio-release.storage.googleapis.com/charts",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "helm repo update",
+      "runs": [
+        {
+          "text": "helm repo update",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "kubectl create namespace istio-system",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " create namespace ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-system",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "helm install istio-base istio/base -n istio-system",
+      "runs": [
+        {
+          "text": "helm install ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-base ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "/base -n ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-system",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "helm install istiod istio/istiod -n istio-system --wait",
+      "runs": [
+        {
+          "text": "helm install ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istiod",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "/",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istiod",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " -n ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-system --wait",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "kubectl create namespace istio-ingress",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " create namespace ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "kubectl label namespace istio-ingress istio-injection=enabled",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " label namespace ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-injection=enabled",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "helm install istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --wait --timeout 10m",
+      "runs": [
+        {
+          "text": "helm install ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "/gateway -n ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress --set ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "labels.app",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "=",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress --set ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "labels.istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "=",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "ingressgateway",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "--",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "wait",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-timeout 10m",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Sometimes this helm install gets timed out even on giving 10m, and fails as:\nError: INSTALLATION FAILED: context deadline exceeded",
+      "runs": [
+        {
+          "text": "Sometimes this helm install gets timed out ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "even on giving 10m, ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "and fails as:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Error: INSTALLATION FAILED: context deadline exceeded",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "In this case, check the pod status and that show the running pod as under:\nkubectl get pods -n istio-ingress\nkubectl get pods -n istio-ingress",
+      "runs": [
+        {
+          "text": "In this case, check the pod status and that show the running pod as under:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " get pods -n ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " get pods -n ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "NAME                             READY   STATUS    RESTARTS   AGE",
+      "runs": [
+        {
+          "text": "NAME                             READY   STATUS    RESTARTS   AGE",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "istio-ingress-57f4d58466-6528j   1/1     Running   0          6m36s",
+      "runs": [
+        {
+          "text": "istio-ingress-57f4d58466-6528j   1/1     Running   0          6m36s",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Check helm’s release status with following command:",
+      "runs": [
+        {
+          "text": "Check helm’s release status with following command:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "helm list -n istio-ingress",
+      "runs": [
+        {
+          "text": "helm list -n ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "If the result is showing the status as Failed then uninstall and install again as:",
+      "runs": [
+        {
+          "text": "If the result is showing the status as Failed then ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "uninstall and install again as:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "helm uninstall istio-ingress -n istio-ingress",
+      "runs": [
+        {
+          "text": "helm uninstall ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress -n ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "helm install istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --wait --timeout 10m",
+      "runs": [
+        {
+          "text": "helm install ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "/gateway -n ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress --set ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "labels.app",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "=",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-ingress --set ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "labels.istio",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "=",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "ingressgateway",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "--",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "wait",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-timeout 10m",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "'helm list -n istio-ingress' should show the status as deployed now as under:",
+      "runs": [
+        {
+          "text": "'",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "helm list -n ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "' should show the status as deployed now",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " as under:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": null,
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "NAME            NAMESPACE       REVISION        UPDATED                                 STATUS          CHART           APP VERSION",
+      "runs": [
+        {
+          "text": "NAME            NAMESPACE       REVISION        UPDATED                                 STATUS          CHART           APP VERSION",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": null,
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "istio-ingress   istio-ingress   1               2026-08-13 09:02:39.1957512 +0530 IST   deployed        gateway-1.30.3  1.30.3",
+      "runs": [
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress   ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress   1               2026-08-13 09:02:39.1957512 +0530 IST   ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "deployed",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "        gateway-1.30.",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "3  1.30.3",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Update istio for the local setup (not required on cloud) to have nodeport instead of a load balancer:",
+      "runs": [
+        {
+          "text": "Update ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " for the local setup (not required on cloud) ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "to have ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "nodeport",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " instead of a load balancer:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "helm upgrade istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --set service.type=ClusterIP --wait --timeout 10m",
+      "runs": [
+        {
+          "text": "helm upgrade ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "/gateway -n ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress --set ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "labels.app",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress --set ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "labels.istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "ingressgateway",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " --set ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "service.type",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "ClusterIP",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " --wait ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "--timeout 10m",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "kubectl get svc -n istio-ingress\nSample Output:",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " get svc -n ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\nSample Output:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "NAME            TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)                                      AGE",
+      "runs": [
+        {
+          "text": "NAME            TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "S)   ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "                                   AGE",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "istio-ingress   NodePort   10.96.165.93   <none>        15021:31732/TCP,80:30485/TCP,443:30502/TCP   82m",
+      "runs": [
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress   ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "NodePort",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "   10.96.165.93   <none>        15021:31732/TCP,80:30485/TCP,443:30502/TCP   82m",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Install Cert-Manager",
+      "runs": [
+        {
+          "text": "Install Cert-Manager",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "kubectl create namespace cert-manager",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " create namespace cert-manager",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "helm install cert-manager jetstack/cert-manager -n cert-manager --set installCRDs=true",
+      "runs": [
+        {
+          "text": "helm install cert-manager ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "jetstack",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "/cert-manager -n cert-manager --set ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "installCRDs",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=true",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "This step is not needed because oda-canvas helm chart comes with its on cert-manager. Remove it with the following commands, if already installed:",
+      "runs": [
+        {
+          "text": "This ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "step is not needed because ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-canvas helm chart comes with its on cert-manager. Remove it with the following commands, if already installed:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "helm uninstall cert-manager -n cert-manager",
+      "runs": [
+        {
+          "text": "helm uninstall cert-manager -n cert-manager",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "kubectl delete namespace cert-manager",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " delete namespace cert-manager",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "kubectl delete crd clusterissuers.cert-manager.io issuers.cert-manager.io certificates.cert-manager.io cert-manager.io challenges.acme.cert-manager.io orders.acme.cert-manager.io certificaterequests.cert-manager.io",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " delete ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "crd",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " clusterissuers.cert-manager.io issuers.cert-manager.io certificates.cert-manager.io cert-manager.io",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "challenges.acme.cert-manager.io orders.acme.cert-manager.io certificaterequests.cert-manager.io",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "Alternatively, execute (PowerShell):\nkubectl get crd -o name | Select-String \"cert-manager.io\" | ForEach-Object { kubectl delete $_ }",
+      "runs": [
+        {
+          "text": "Alternatively, execute",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " delete ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "crd",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " (",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " get ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "crd",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " -o name | Select-String \"cert-manager.io\")",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code",
+      "corrected_by": [
+        "C2"
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Install ODA Canvas Umbrella Chart",
+      "runs": [
+        {
+          "text": "Install ODA Canvas Umbrella Chart",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "Now that all required infrastructure prerequisites are up and running:",
+      "runs": [
+        {
+          "text": "Now that all required infrastructure prerequisites are up and running:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "istio-base & istiod (Control plane)",
+      "runs": [
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-base & ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "istiod",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " (Control plane)",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "istio-ingress (Ingress Gateway)",
+      "runs": [
+        {
+          "text": "istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-ingress (Ingress Gateway)",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "cert-manager (Certificate management)",
+      "runs": [
+        {
+          "text": "cert-manager (Certificate management)",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "We are ready to install the ODA Canvas!\n",
+      "runs": [
+        {
+          "text": "We are ready to install the ODA Canvas!",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Create the canvas namespace",
+      "runs": [
+        {
+          "text": "Create the ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "canvas",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " namespace",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "kubectl create namespace canvas",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " create namespace canvas",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Update Helm repo for the oda-canvas",
+      "runs": [
+        {
+          "text": "Update Helm repo for the ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-canvas",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "helm repo update oda-canvas",
+      "runs": [
+        {
+          "text": "helm repo update ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-canvas",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Search for exact helm chart name matching oda-canvas",
+      "runs": [
+        {
+          "text": "Search for exac",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "t",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " helm chart name matching ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-canvas",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "helm search repo oda-canvas",
+      "runs": [
+        {
+          "text": "helm search repo ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-canvas",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Output will have the values like:\noda-canvas/canvas-oda                           1.2.5           v1              A Helm of helm to orchestrate the ODA installation",
+      "runs": [
+        {
+          "text": "Output will have the values like:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-canvas/canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "                           1.2.5           v1              A Helm of helm to orchestrate the ODA installation",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Install the oda-canvas Helm chart",
+      "runs": [
+        {
+          "text": "Install the ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-canvas",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " Helm chart",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "helm install canvas oda-canvas/canvas-oda -n canvas --create-namespace --set=canvas-vault.enabled=false --set=secretsmanagement-operator.enabled=false",
+      "runs": [
+        {
+          "text": "helm install canvas ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-canvas/canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "oda",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " -n canvas --create-namespace --set=canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "vault.enabled",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=false --set=",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "secretsmanagement-operator.enabled",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=false",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "If timed out, check the logs with following commands:",
+      "runs": [
+        {
+          "text": "If timed out, check the logs with following commands:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "kubectl get pods,jobs -n canvas",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " get ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "pods,jobs",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " -n canvas",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "kubectl describe pod <failed pod name> -n canvas",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " describe pod <failed pod name> ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-n",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " canvas",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "Ex: kubectl describe pod canvas-smanop-595cbd8ffc-95kq4 -n canvas",
+      "runs": [
+        {
+          "text": "Ex: ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " describe pod canvas",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-smanop-595cbd8ffc-95kq4",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-n",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " canvas",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "All pods should now transition cleanly to 1/1 Running or Completed!",
+      "runs": [
+        {
+          "text": "All pods should now transition cleanly to ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "1/1 Running",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " or ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Completed",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "!",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "kubectl get pods,jobs -n canvas",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " get ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "pods,jobs",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " -n canvas",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Everything core to ODA Canvas should be fully deployed and healthy:",
+      "runs": [
+        {
+          "text": "Everything core to ODA Canvas should be fully deployed and healthy:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "Keycloak & PostgreSQL (Identity & Auth)",
+      "runs": [
+        {
+          "text": "Keycloak",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " & PostgreSQL (Identity & Auth)",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "API Operator for Istio (Routing & Service Mesh)",
+      "runs": [
+        {
+          "text": "API Operator for ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "Istio",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " (Routing & Service Mesh)",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "Component Operator & Webhook (Lifecycle Management)",
+      "runs": [
+        {
+          "text": "Component Operator & Webhook (Lifecycle Management)",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "Resource Inventory & Info Service (Service Management)",
+      "runs": [
+        {
+          "text": "Resource Inventory & Info Service (Service Management)",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Smanop?? Not an issue:",
+      "runs": [
+        {
+          "text": "Smanop",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "?? Not an issue:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "The only pod reporting an issue is canvas-smanop (Secrets Management Operator), which is still trying to spin up because its sub-chart flag in the umbrella chart uses a slightly different key structure (secretsmanagement-operator.enabled=false vs secretsmanagement-operator-vault.enabled=false).",
+      "runs": [
+        {
+          "text": "The only pod reporting an issue is canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "smanop",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " (Secrets Management Operator), which is still trying to spin up because its sub-chart flag in the umbrella chart uses a slightly different key structure (",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "secretsmanagement-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "operator.enabled",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=false vs ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "secretsmanagement",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-operator-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "vault.enabled",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=false).",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Since Vault is disabled, canvas-smanop simply sits idle without blocking anything. ",
+      "runs": [
+        {
+          "text": "Since Vault is disabled, canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "smanop",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " simply sits idle without blocking anything. ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Check ODA Custom Resource Definitions (CRDs) now:",
+      "runs": [
+        {
+          "text": "Check ODA Custom Resource Definitions (CRDs) now:",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "bullet"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "kubectl get crd | Select-String \"oda.tmforum.org\"",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " get ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "crd",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " | Select-String \"oda.tmforum.org\"",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "You should see CRDs like components.oda.tmforum.org and apis.oda.tmforum.org.",
+      "runs": [
+        {
+          "text": "You should see CRDs like ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "components.oda.tmforum.org",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "apis.oda.tmforum.org",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": ".",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "kubectl get namespaces",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " get namespaces",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "You should see namespaces like canvas and components ready for component deployment.",
+      "runs": [
+        {
+          "text": "You should see namespaces like ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "canvas",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " and ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "components",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " ready for component deployment.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "li"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "",
+      "runs": [],
+      "role": "blank"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Your ODA Canvas environment is ready to use!",
+      "runs": [
+        {
+          "text": "Your ODA Canvas environment is ready to use!",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "Heading1",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "Explore the Canvas Services",
+      "runs": [
+        {
+          "text": "Explore the ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "Canvas Services",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "h1"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Get all services under Canvas:\nkubectl get services -n canvas",
+      "runs": [
+        {
+          "text": "Get all services under Canvas:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " get services -n canvas",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Output Services with sample IPs and Ports:",
+      "runs": [
+        {
+          "text": "Output Services with sample IPs and Ports:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "table",
+      "rows": [
+        [
+          "Services",
+          "Type",
+          "Cluster IP",
+          "Ports"
+        ],
+        [
+          "canvas-depapi-op-svc",
+          "ClusterIP",
+          "10.96.166.111",
+          "443/TCP"
+        ],
+        [
+          "canvas-keycloak",
+          "LoadBalancer",
+          "10.96.118.219",
+          "8083:30894/TCP,8443:32107/TCP"
+        ],
+        [
+          "canvas-keycloak-headless",
+          "ClusterIP",
+          "None",
+          "8083/TCP,8443/TCP"
+        ],
+        [
+          "canvas-pdb-management-operator-metrics",
+          "ClusterIP",
+          "10.96.178.38",
+          "8443/TCP"
+        ],
+        [
+          "canvas-pdb-management-operator-webhook-service",
+          "ClusterIP",
+          "10.96.172.197",
+          "443/TCP"
+        ],
+        [
+          "canvas-postgresql",
+          "ClusterIP",
+          "10.96.114.107",
+          "5432/TCP"
+        ],
+        [
+          "canvas-postgresql-hl",
+          "ClusterIP",
+          "None",
+          "5432/TCP"
+        ],
+        [
+          "canvas-smanop-svc",
+          "ClusterIP",
+          "10.96.8.5",
+          "443/TCP"
+        ],
+        [
+          "canvas-svcinv-mongodb",
+          "ClusterIP",
+          "10.96.95.91",
+          "27017/TCP"
+        ],
+        [
+          "compcrdwebhook",
+          "NodePort",
+          "10.96.182.64",
+          "443:31975/TCP"
+        ],
+        [
+          "idlistkey",
+          "NodePort",
+          "10.96.239.16",
+          "5000:31537/TCP"
+        ],
+        [
+          "info",
+          "ClusterIP",
+          "10.96.185.36",
+          "80/TCP"
+        ],
+        [
+          "pdb-management-operator-service",
+          "ClusterIP",
+          "10.96.221.137",
+          "443/TCP"
+        ],
+        [
+          "resource-inventory",
+          "LoadBalancer",
+          "10.96.221.98",
+          "80:30458/TCP"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": false,
+      "level": 0,
+      "text": "",
+      "runs": [],
+      "role": "blank"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 0,
+      "text": "Forward the port of Services from previous Step to your local and access the corresponding UI:",
+      "runs": [
+        {
+          "text": "Forward the port of Services from ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "previous ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "Step to your local and access the corresponding UI",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": ":",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Keycloak Admin Console (Identity & Access Management)/ canvas-keycloak",
+      "runs": [
+        {
+          "text": "Keycloak",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " Admin Console (Identity & Access Management)",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "/",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "keycloak",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Keycloak handles identity, security roles, and API client credentials for ODA components.",
+      "runs": [
+        {
+          "text": "Keycloak",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " handles identity, security roles, and API client credentials for ODA components.",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "To open Keycloak in your browser:",
+      "runs": [
+        {
+          "text": "To open ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "Keycloak",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " in your browser:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "kubectl port-forward svc/canvas-keycloak 8083:8083 -n canvas",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " port-forward svc/canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "keycloak",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " 808",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "3",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": ":808",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "3",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " -n canvas",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "access the url: http://localhost:8083/auth/",
+      "runs": [
+        {
+          "text": "access the url: ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "",
+      "runs": [],
+      "role": "blank"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "For Admin Console: username is admin, and to get the password, execute the following command:\n[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-keycloak -o jsonpath=\"{.data.admin-password}\")))",
+      "runs": [
+        {
+          "text": "For Admin Console: username is admin, and to get the password, execute the following command:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "\n",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "[",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "System.Text.Encoding",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "keycloak",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " -o ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "jsonpath",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=\"{.",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "data.admin",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "-password}\")))",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 1,
+      "text": "Postgres DB",
+      "runs": [
+        {
+          "text": "Postgres DB",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "canvas-postgresql                                ClusterIP      10.96.114.107   <none>        5432/TCP",
+      "runs": [
+        {
+          "text": "canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "postgresql",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "                                ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "ClusterIP",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "      10.96.114.107   <none>        5432/TCP",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Port Forward",
+      "runs": [
+        {
+          "text": "Port Forward",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "kubectl port-forward svc/canvas-postgresql 5432:5432 -n canvas",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " port-forward svc/canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "postgresql",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " 5432:5432 -n canvas",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Get DB User:",
+      "runs": [
+        {
+          "text": "Get DB User:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-postgresql -o jsonpath=\"{.data.password}\")))",
+      "runs": [
+        {
+          "text": "[",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "System.Text.Encoding",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "postgresql",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": " -o ",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "jsonpath",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "=\"{.",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "data.password",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        },
+        {
+          "text": "}\")))",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "Get DB Password:",
+      "runs": [
+        {
+          "text": "Get DB Password:",
+          "bold": false,
+          "italic": false,
+          "mono": true
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 3,
+      "text": "kubectl get secret -n canvas canvas-postgresql -o jsonpath=\"{.data.postgres-password}",
+      "runs": [
+        {
+          "text": "kubectl",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " get secret -n canvas canvas-",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "postgresql",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": " -o ",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "jsonpath",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "=\"{.",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "data.postgres",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        },
+        {
+          "text": "-password}",
+          "bold": false,
+          "italic": false,
+          "mono": false
+        }
+      ],
+      "role": "code"
+    },
+    {
+      "type": "paragraph",
+      "style": "ListParagraph",
+      "bold": false,
+      "list": true,
+      "level": 2,
+      "text": "",
+      "runs": [],
+      "role": "blank"
+    }
+  ]
+}

@@ -1,0 +1,942 @@
+{
+  "title": "ODA Canvas — Local Setup Runbook",
+  "generatedFrom": "runbook.md",
+  "steps": [
+    {
+      "id": "prerequisites",
+      "number": "1",
+      "title": "Prerequisites",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Install these once. All of them must be on `PATH` before anything else works."
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "podman --version\nkind --version\nkubectl version --client\nhelm version"
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "**Podman Desktop** — from the Software Center. It supplies the Linux VM (WSL backend) that runs the cluster.",
+                "**Kind, kubectl, Helm** — if missing, install from PowerShell:"
+              ]
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "# Kind\ncurl.exe -Lo \"$env:LOCALAPPDATA\\Microsoft\\WindowsApps\\kind.exe\" https://kind.sigs.k8s.io/dl/v0.22.0/kind-windows-amd64\n\n# kubectl\ncurl.exe -Lo \"$env:LOCALAPPDATA\\Microsoft\\WindowsApps\\kubectl.exe\" https://dl.k8s.io/release/v1.30.0/bin/windows/amd64/kubectl.exe\n\n# Helm\ncurl.exe -Lo helm.zip https://get.helm.sh/helm-v3.15.0-windows-amd64.zip\nExpand-Archive -Path helm.zip -DestinationPath . -Force\nMove-Item -Path .\\windows-amd64\\helm.exe -Destination \"$env:LOCALAPPDATA\\Microsoft\\WindowsApps\\helm.exe\" -Force\nRemove-Item -Recurse -Force helm.zip, windows-amd64"
+            },
+            {
+              "type": "callout",
+              "kind": "note",
+              "text": "TM Forum recommends 16 GB RAM. A single-node cluster works in 8 GB, which is the practical minimum on a developer laptop."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "understand-what-you-are-building",
+      "number": "2",
+      "title": "Understand what you are building",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Before installing anything, it helps to see what the pieces are and how they connect. The Canvas is an **execution environment**: it does not implement telecom business logic itself. It reads declarations written in TM Forum standards and configures the underlying platforms so that business components can run and talk to each other safely."
+            },
+            {
+              "type": "arch"
+            }
+          ]
+        },
+        {
+          "heading": "The five layers",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Read the diagram outside-in. Each layer only knows about the one beneath it, which is what keeps components portable between deployments."
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Layer",
+                  "What lives here",
+                  "Who owns it"
+                ],
+                [
+                  "Your laptop",
+                  "PowerShell, port-forward tunnels, browsers, DB clients",
+                  "You"
+                ],
+                [
+                  "Kind node",
+                  "The Kubernetes control plane and kubelet, inside a Podman container",
+                  "Kind"
+                ],
+                [
+                  "Ingress",
+                  "`istio-ingress` gateway and the `canvas/component-gateway`",
+                  "Istio, configured by the Canvas"
+                ],
+                [
+                  "Canvas plane (`canvas` namespace)",
+                  "Operators, Keycloak, PostgreSQL, MongoDB, resource inventory",
+                  "The ODA Canvas chart"
+                ],
+                [
+                  "Business components (`components` namespace)",
+                  "Your ODA Components and their pods",
+                  "You and component vendors"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "What the Canvas operators do",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Each operator watches a different custom resource and configures a different platform. This division is the whole point of the design: a component declares intent, and specialists act on it."
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Operator",
+                  "Watches",
+                  "Configures",
+                  "TMF relevance"
+                ],
+                [
+                  "Component operator",
+                  "`Component`",
+                  "Decomposes into `ExposedAPI`, `DependentAPI`, `IdentityConfig`, `SecretsManagement`",
+                  "The ODA Component model — the contract a vendor ships"
+                ],
+                [
+                  "API operator (Istio)",
+                  "`ExposedAPI`",
+                  "Istio `VirtualService` routes on `component-gateway`",
+                  "TMF Open API exposure (e.g. TMF620, TMF641)"
+                ],
+                [
+                  "Identity config operator",
+                  "`IdentityConfig`",
+                  "Keycloak clients, roles and scopes in realm `odari`",
+                  "Standardised security for APIs"
+                ],
+                [
+                  "Dependent API operator",
+                  "`DependentAPI`",
+                  "Registers dependencies in the resource inventory",
+                  "API discovery between components"
+                ],
+                [
+                  "Resource inventory",
+                  "—",
+                  "Stores components and APIs; serves `resource-inventory`",
+                  "TMF639 Resource Inventory API"
+                ],
+                [
+                  "Credentials / secrets operators",
+                  "`SecretsManagement`",
+                  "Vault-backed secrets (disabled here)",
+                  "Credential handling"
+                ],
+                [
+                  "PDB management operator",
+                  "Deployments",
+                  "Pod Disruption Budgets",
+                  "Resilience, not TMF-specific"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "How a request actually flows",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The numbered paths in the diagram correspond to what you will do in this runbook:"
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "**Deploy a component** — you `kubectl apply` a `Component` into the `components` namespace. The component operator sees it and creates child resources.",
+                "**API exposure** — the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it.",
+                "**Identity** — the identity operator creates a Keycloak client so the API can be secured with OAuth2 tokens.",
+                "**Inspect inventory** — the resource inventory API records what is running; you query it on `localhost:8082` via port-forward.",
+                "**Reach a database** — PostgreSQL (auth data) and MongoDB (service inventory) are internal-only; port-forward tunnels them to DBeaver and Compass."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Why nothing has an external IP",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A local Kind cluster runs no cloud provider, so a `Service` of type `LoadBalancer` has nobody to ask for a public address. It waits forever at `EXTERNAL-IP <pending>`. This is not a failure. Everything in this runbook reaches the cluster through `kubectl port-forward`, which tunnels straight to the pod and ignores the Service type entirely. The separate question of which type `istio-ingress` should be is answered in the appendix."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "answering-the-hard-questions",
+      "number": "3",
+      "title": "Answering the hard questions",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Three things confuse almost everyone the first time. Each answer below was verified against this running cluster, not taken from documentation."
+            }
+          ]
+        },
+        {
+          "heading": "Does the resource inventory write to MongoDB?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**No.** This is the most common misconception, and the naming invites it."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "The `resource-inventory` deployment has **no database connection at all** — its only environment variable is `SERVER_URL`.",
+                "Its service account has exactly two permissions: `list`/`get` on `components` and `exposedapis`. It cannot read Secrets, ConfigMaps, or any database.",
+                "The MongoDB instance (`canvas-svcinv-mongodb`) belongs to the **canvas-info-service** chart, not to the resource inventory.",
+                "Querying that MongoDB directly shows only default databases — no inventory data:"
+              ]
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl exec -n canvas deploy/canvas-svcinv-mongodb -- mongosh --quiet --eval \"db.adminCommand({listDatabases:1}).databases.forEach(d=>print(d.name))\""
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "admin\nconfig\nlocal"
+            },
+            {
+              "type": "p",
+              "text": "So what is it? The resource inventory is a **read-through projection over the Kubernetes API**. It lists `Component` and `ExposedAPI` objects and returns them as TMF639 `Resource` entities on the fly. Kubernetes is the database; there is nothing to keep in sync."
+            },
+            {
+              "type": "callout",
+              "kind": "why",
+              "text": "This design is deliberate. If the inventory copied state into MongoDB, the two would drift the moment a Component was deleted or a pod crashed mid-write. Reading from the API server means the inventory can never be stale. It also explains why `GET /resource` returns an empty list: with no `Component` deployed, there is genuinely nothing to project."
+            },
+            {
+              "type": "callout",
+              "kind": "check",
+              "text": "Verify it yourself. Deploy any Component later, then re-query — resources appear without any database ever being written to."
+            }
+          ]
+        },
+        {
+          "heading": "Is this inventory TMF639-compliant, and does my component still need its own?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The Canvas inventory **implements TMF639 Resource Inventory Management v5** — the same API version the Canvas test kit uses. But it is a *platform* inventory, and it is deliberately narrow."
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "",
+                  "Canvas inventory",
+                  "Your component's inventory"
+                ],
+                [
+                  "Scope",
+                  "Which components and APIs are deployed on this Canvas",
+                  "The actual network and service resources your domain manages"
+                ],
+                [
+                  "Backed by",
+                  "Live Kubernetes API reads",
+                  "Your own database"
+                ],
+                [
+                  "Answers",
+                  "\"What is running here?\"",
+                  "\"Which ports, circuits, CFS/RFS instances exist?\""
+                ],
+                [
+                  "TMF API",
+                  "TMF639 v5",
+                  "Usually TMF639 too — same standard, different data"
+                ]
+              ]
+            },
+            {
+              "type": "callout",
+              "kind": "why",
+              "text": "Both implement the same TMF standard; they just hold different things. TM Forum's intent is that an operator can query the Canvas to learn what is installed, and query each component for the detailed resources it owns. The standard is the common language, not a shared database."
+            },
+            {
+              "type": "callout",
+              "kind": "note",
+              "text": "Note the second inventory in this cluster: the `info` service is `tmf638-service-inventory-api` — **TMF638 Service Inventory**, a different TM Forum API, meant for service instances rather than resources. Do not confuse the two."
+            }
+          ]
+        },
+        {
+          "heading": "Will future components change these databases, or bring their own?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "**Their own.** The existing PostgreSQL and MongoDB are Canvas infrastructure, not shared application storage."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "`canvas-postgresql` holds **Keycloak's** authentication data only.",
+                "`canvas-svcinv-mongodb` exists for the info service.",
+                "When you deploy a component, everything it owns — its Deployment, Service, PVCs and databases — lives in the `components` namespace under its own names."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "A component that needs storage declares it in its own Helm chart or manifests. It must never write to `canvas-postgresql` or the Canvas MongoDB: those are owned by the Canvas release and will be recreated or upgraded out from under you."
+            },
+            {
+              "type": "callout",
+              "kind": "warn",
+              "text": "The one exception is deliberate integration, not storage: a component may be granted a Keycloak client by the identity operator, and may register itself in the Canvas inventory by declaring `ExposedAPI`. That is the Canvas acting on the component's behalf, not the component reaching into Canvas databases."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "give-the-podman-vm-enough-memory",
+      "number": "4",
+      "title": "Give the Podman VM enough memory",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "By default the Podman machine gets only 2 GB, which the Canvas will exhaust. Raise it through WSL configuration."
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "Set-Content -Path \"$env:USERPROFILE\\.wslconfig\" -Value \"[wsl2]`nmemory=8GB\"\nGet-Content \"$env:USERPROFILE\\.wslconfig\""
+            },
+            {
+              "type": "p",
+              "text": "Expected output:"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "[wsl2]\nmemory=8GB"
+            },
+            {
+              "type": "callout",
+              "kind": "warn",
+              "text": "The new value takes effect only after the VM is restarted (`podman machine stop` then `podman machine start`). `podman machine list` keeps reporting the old 2 GiB figure even afterwards — it reports stored metadata, not the live VM. To see the real value, run `podman machine ssh \"free -m\"` and check `MemTotal`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "start-the-podman-vm",
+      "number": "5",
+      "title": "Start the Podman VM",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "podman machine start"
+            },
+            {
+              "type": "p",
+              "text": "Verify the engine is reachable. This must not print a connection error:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "podman info"
+            },
+            {
+              "type": "callout",
+              "kind": "why",
+              "text": "`podman machine start` starts the WSL VM and the Podman engine only. It does **not** start Kubernetes — the Kind node container stays stopped. Starting the cluster is a separate step (see step 4)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "start-or-create-the-kind-cluster",
+      "number": "6",
+      "title": "Start (or create) the Kind cluster",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Tell Kind to use Podman as its container runtime. Set this in every new shell:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "$env:KIND_EXPERIMENTAL_PROVIDER=\"podman\""
+            },
+            {
+              "type": "p",
+              "text": "**If the cluster already exists** (the normal case after a reboot), just start its node:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "podman start kind-control-plane\nkubectl get nodes"
+            },
+            {
+              "type": "p",
+              "text": "**Only if the cluster does not exist yet**, create it with the config file in `configs/`:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kind create cluster --config kind-config.yaml"
+            },
+            {
+              "type": "p",
+              "text": "Wait for the API server. `Ready` is the signal that everything below will work:"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "NAME                 STATUS   ROLES           AGE    VERSION\nkind-control-plane   Ready    control-plane   116d   v1.29.2"
+            },
+            {
+              "type": "callout",
+              "kind": "warn",
+              "text": "`kind get clusters` prints `kind` even while the node is stopped, so it is **not** proof that the cluster is usable. `kubectl get nodes` returning `Ready` is the only reliable check. If kubectl fails with `connection refused` on port 53680, the node is stopped — run `podman start kind-control-plane`."
+            },
+            {
+              "type": "callout",
+              "kind": "note",
+              "text": "Cluster data survives a VM restart: pods, PVCs and Helm releases all come back. You never need to reinstall the Canvas — only restart the node."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "install-istio",
+      "number": "7",
+      "title": "Install Istio",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Add the Helm repositories the Canvas depends on:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm repo add jetstack https://charts.jetstack.io\nhelm repo add bitnami https://charts.bitnami.com/bitnami\nhelm repo add istio https://istio-release.storage.googleapis.com/charts\nhelm repo update"
+            },
+            {
+              "type": "p",
+              "text": "Install the control plane:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl create namespace istio-system\nhelm install istio-base istio/base -n istio-system\nhelm install istiod istio/istiod -n istio-system --wait"
+            },
+            {
+              "type": "p",
+              "text": "Install the ingress gateway:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl create namespace istio-ingress\nkubectl label namespace istio-ingress istio-injection=enabled\nhelm install istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --wait --timeout 10m"
+            },
+            {
+              "type": "callout",
+              "kind": "warn",
+              "text": "The install can exceed even a 10-minute timeout and report `Error: INSTALLATION FAILED: context deadline exceeded`, while the pod is actually running fine. Check the pod, then the release, before reacting:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl get pods -n istio-ingress\nhelm list -n istio-ingress"
+            },
+            {
+              "type": "p",
+              "text": "If `helm list` shows `failed` but the pod is `Running`, reinstall cleanly:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm uninstall istio-ingress -n istio-ingress\nhelm install istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --wait --timeout 10m"
+            },
+            {
+              "type": "p",
+              "text": "`helm list -n istio-ingress` should now show `deployed`."
+            }
+          ]
+        },
+        {
+          "heading": "Set the gateway to ClusterIP",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A local Kind cluster has no cloud provider, so a `LoadBalancer` service never receives an external IP and stays `<pending>` forever. The Canvas refuses to install in that state, so switch the gateway to `ClusterIP` first:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm upgrade istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --set service.type=ClusterIP"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl get svc -n istio-ingress"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "NAME            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)\nistio-ingress   ClusterIP   10.96.165.93    <none>        15021/TCP,80/TCP,443/TCP"
+            },
+            {
+              "type": "callout",
+              "kind": "why",
+              "text": "The Canvas pre-install check accepts only `LoadBalancer` **with an external IP** or `ClusterIP`. `NodePort` is rejected outright, and `LoadBalancer` stays pending locally. `ClusterIP` is the only type that passes without a cloud load balancer."
+            },
+            {
+              "type": "callout",
+              "kind": "check",
+              "text": "Expected end state: `TYPE` is `LoadBalancer` with `EXTERNAL-IP <pending>`. This looks like a failure but is normal — see \"Why istio-ingress shows LoadBalancer\" below. Everything still works through port-forward."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "install-the-oda-canvas",
+      "number": "8",
+      "title": "Install the ODA Canvas",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Register the Canvas Helm repository:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm repo add oda-canvas https://tmforum-oda.github.io/oda-canvas\nhelm repo update oda-canvas\nhelm search repo oda-canvas"
+            },
+            {
+              "type": "p",
+              "text": "The search result confirms the chart is visible:"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "oda-canvas/canvas-oda   1.2.5   v1   A Helm of helm to orchestrate the ODA installation"
+            },
+            {
+              "type": "p",
+              "text": "Install the umbrella chart:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm install canvas oda-canvas/canvas-oda -n canvas --create-namespace --set=canvas-vault.enabled=false --set=secretsmanagement-operator.enabled=false"
+            },
+            {
+              "type": "callout",
+              "kind": "why",
+              "text": "Vault and the secrets-management operator are disabled because they are not needed for this local setup. With Vault absent the operator cannot start, so switching it off keeps the install honest about what is running."
+            },
+            {
+              "type": "p",
+              "text": "If the install times out, inspect before retrying:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl get pods,jobs -n canvas\nkubectl describe pod <pod-name> -n canvas"
+            },
+            {
+              "type": "callout",
+              "kind": "warn",
+              "text": "A failed Helm release cannot be resumed by running `helm install` again. Purge the release record and hanging resources first, then reinstall:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl delete secret -n canvas -l owner=helm,name=canvas"
+            },
+            {
+              "type": "p",
+              "text": "If PostgreSQL logs `password authentication failed for user \"bn_keycloak\"`, a previous install left its PVC behind. Delete the release and `data-canvas-postgresql-0`, then reinstall."
+            }
+          ]
+        },
+        {
+          "heading": "Verify the Canvas",
+          "blocks": [
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl get pods,jobs -n canvas\nkubectl get crd | Select-String \"oda.tmforum.org\"\nkubectl get namespaces"
+            },
+            {
+              "type": "p",
+              "text": "Expect every pod `1/1 Running` or `Completed`, the `*.oda.tmforum.org` CRDs present, and the `canvas` and `components` namespaces created."
+            },
+            {
+              "type": "callout",
+              "kind": "check",
+              "text": "One pod is expected to stay unhealthy: `canvas-smanop` in `CreateContainerConfigError`. It is the secrets-management operator, which needs the Vault we disabled. It is idle and blocks nothing."
+            },
+            {
+              "type": "callout",
+              "kind": "note",
+              "text": "**Do not install cert-manager separately.** The Canvas chart installs its own (`canvas-cert-manager*` in the `cert-manager` namespace). A standalone install leaves certificates and leases that make the post-install hook fail with `x509: certificate signed by unknown authority`. If one is present, remove it and delete the `data-canvas-postgresql-0` PVC before reinstalling."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connect-to-the-canvas",
+      "number": "9",
+      "title": "Connect to the Canvas",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Kind cannot route external traffic to the cluster, so reach services with `kubectl port-forward`. Each command holds the terminal open while in use — run each in its own window."
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "# Keycloak admin console  ->  http://localhost:8080/auth/\nkubectl port-forward svc/canvas-keycloak 8080:8083 -n canvas\n\n# PostgreSQL (auth database)  ->  DBeaver / any SQL client on localhost:5432\nkubectl port-forward svc/canvas-postgresql 5432:5432 -n canvas\n\n# Resource Inventory API  ->  http://localhost:8082\nkubectl port-forward svc/resource-inventory 8082:80 -n canvas\n\n# Service inventory MongoDB  ->  MongoDB Compass on localhost:27017\nkubectl port-forward svc/canvas-svcinv-mongodb 27017:27017 -n canvas"
+            },
+            {
+              "type": "callout",
+              "kind": "note",
+              "text": "`canvas-keycloak` and `resource-inventory` are also `LoadBalancer` and also stay `<pending>`. That does not block anything — port-forward bypasses the service's external IP entirely."
+            },
+            {
+              "type": "p",
+              "text": "Read credentials from their Secrets rather than storing them in notes:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "# Keycloak admin password (user: admin)\n[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-keycloak -o jsonpath=\"{.data.admin-password}\")))\n\n# PostgreSQL password (user: postgres)\n[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-postgresql -o jsonpath=\"{.data.postgres-password}\")))"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deploy-a-component",
+      "number": "10",
+      "title": "Deploy a component",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "There is currently **no component deployed**: `kubectl get components -A` returns nothing, and the `components` namespace holds only Istio config maps. To host a business component, apply its `Component` resource into that namespace and let the operators wire it up:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl get components -A\nkubectl get exposedapis -A\nkubectl get dependentapis -A"
+            },
+            {
+              "type": "callout",
+              "kind": "why",
+              "text": "The component operator watches the `components` namespace. Creating a `Component` triggers decomposition into `ExposedAPI` / `IdentityConfig` resources, and the API operator then creates the Istio `VirtualService` behind `canvas/component-gateway`. No `VirtualService` exists until a component is deployed."
+            },
+            {
+              "type": "callout",
+              "kind": "check",
+              "text": "When a component is running, its service appears under `kubectl get svc -n components` and is reachable the same way, e.g. `kubectl port-forward svc/<component-service> 8085:<port> -n components`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recovering-after-a-reboot",
+      "number": "11",
+      "title": "Recovering after a reboot",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The short version of steps 6–7. Run these in order and wait for `Ready`."
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "podman machine start\npodman info\n$env:KIND_EXPERIMENTAL_PROVIDER=\"podman\"\npodman start kind-control-plane\nkubectl get nodes\nkubectl get pods -n canvas"
+            },
+            {
+              "type": "callout",
+              "kind": "note",
+              "text": "Pods restart briefly after the node comes back and settle within about a minute; Keycloak is the slowest. Seeing `0/1` or a few restarts immediately after start is normal."
+            },
+            {
+              "type": "callout",
+              "kind": "check",
+              "text": "A healthy cluster looks like this:"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "kubectl get pods -n canvas\n  12 Running   2 Completed   1 CreateContainerConfigError (canvas-smanop)\n\nkubectl get svc istio-ingress -n istio-ingress\n  istio-ingress   LoadBalancer   10.96.165.93   <pending>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "common-questions-and-gotchas",
+      "number": "12",
+      "title": "Common questions and gotchas",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Short answers to the things that trip people up. Each was verified on this cluster."
+            }
+          ]
+        },
+        {
+          "heading": "Podman Desktop shows the Canvas under \"Kubernetes\" but \"Podman Pods\" is empty",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Correct and expected. Kind runs the entire cluster inside a **single** Podman container called `kind-control-plane`. Inside that container, a second container runtime (containerd) runs all the Canvas pods. Podman Desktop therefore lists the cluster under Kubernetes, while its Podman view shows only the one node container:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "podman ps -a"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "CONTAINER ID  IMAGE                     STATUS\n<id>          kindest/node:...          Up"
+            }
+          ]
+        },
+        {
+          "heading": "Do I need to re-run `helm install` after restarting the machine?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "No. Everything Helm created lives in etcd inside the node container, on the Podman VM's disk. Only the node needs restarting (step 6). Re-running `helm install` against an existing release fails."
+            }
+          ]
+        },
+        {
+          "heading": "Can I see Helm releases in Podman Desktop?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "No. Podman Desktop shows Kubernetes objects, not Helm release metadata. Use:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm list -A"
+            }
+          ]
+        },
+        {
+          "heading": "How do MongoDB concepts map to SQL terms?",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "If you open MongoDB Compass on `localhost:27017`:"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "MongoDB",
+                  "Closest relational term"
+                ],
+                [
+                  "Database",
+                  "Database"
+                ],
+                [
+                  "Collection",
+                  "Table"
+                ],
+                [
+                  "Document",
+                  "Row"
+                ],
+                [
+                  "Field",
+                  "Column"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Remember that the Canvas inventory does not use this database — see step 3."
+            }
+          ]
+        },
+        {
+          "heading": "The `resource` endpoint returns an empty list",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Not a bug. The inventory projects live Kubernetes objects, and no `Component` is deployed yet:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl get components -A"
+            },
+            {
+              "type": "p",
+              "text": "Once a component exists, `GET /resource` returns entries."
+            }
+          ]
+        },
+        {
+          "heading": "Secret passwords cannot be decoded in one PowerShell line",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "PowerShell will not run a .NET static call directly after a pipe. Wrap the `kubectl` call inside the decoder instead of piping into it:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-keycloak -o jsonpath=\"{.data.admin-password}\")))"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "appendix-why-istio-ingress-shows-loadbalancer-while-helm-says-clusterip",
+      "number": null,
+      "title": "Appendix: why istio-ingress shows LoadBalancer while Helm says ClusterIP",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "This is the most confusing part of the local setup, so it is recorded here rather than left as a mystery."
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Stage",
+                  "istio-ingress type",
+                  "Result"
+                ],
+                [
+                  "Default",
+                  "`LoadBalancer`",
+                  "Pre-install check fails: no external IP, `BackoffLimitExceeded`"
+                ],
+                [
+                  "First attempt",
+                  "`NodePort`",
+                  "Pre-install check rejects `NodePort` outright"
+                ],
+                [
+                  "Fix applied",
+                  "`ClusterIP`",
+                  "Pre-install check passes, Chart installs"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "After the install, the live service reads `LoadBalancer` again even though Helm's stored values say `ClusterIP`. The Canvas chart runs a post-install hook that patches the gateway back:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm get values istio-ingress -n istio-ingress\nkubectl get svc istio-ingress -n istio-ingress\nkubectl logs job/canvas-loadbalancer-svc-istio-ingress -n canvas"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "# helm get values ...          ->  service: {type: ClusterIP}\n# kubectl get svc ...          ->  TYPE=LoadBalancer, EXTERNAL-IP <pending>\n# job logs                     ->  Service patched to LoadBalancer type."
+            },
+            {
+              "type": "callout",
+              "kind": "why",
+              "text": "`charts/api-operator-istio/templates/EnableIstioLB.yaml` defines a `post-install,post-upgrade` hook that patches `istio-ingress` to `LoadBalancer`. It runs after the pre-install check has already passed, so the check and the final state disagree. This is expected and harmless locally: routing happens inside the cluster, and access uses port-forward."
+            },
+            {
+              "type": "callout",
+              "kind": "warn",
+              "text": "`helm upgrade` of the Canvas re-runs this hook. Do not be surprised to see the service flip back to `LoadBalancer` after any Canvas upgrade."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

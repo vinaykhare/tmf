@@ -1,0 +1,18 @@
+# Upstream clone — intentionally excluded from this repo.
+# Pinned commit recorded in README.md; reproduce with scripts/setup.ps1.
+oda-canvas/
+
+# Secrets / local environment
+.env
+*.pem
+*.key
+
+# Node / build artefacts (our own component projects)
+node_modules/
+build/
+target/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp

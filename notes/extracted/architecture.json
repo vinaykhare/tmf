@@ -1,0 +1,388 @@
+{
+  "$comment": [
+    "Definitions for the interactive architecture diagram rendered by oda-notes.html.",
+    "Positions are percentages of the SVG viewBox so the diagram scales.",
+    "Every node carries a `doc` explaining what it is and its TMF/CRD relevance,",
+    "shown in the details panel when a reader clicks it.",
+    "Facts verified against the live cluster on 2026-12-07."
+  ],
+  "viewBox": "0 0 1000 600",
+  "layers": [
+    {
+      "id": "laptop",
+      "label": "Your laptop",
+      "y": 12,
+      "h": 120,
+      "color": "#eef2f7"
+    },
+    {
+      "id": "node",
+      "label": "Kind node (Podman container)",
+      "y": 132,
+      "h": 330,
+      "color": "#f7f4ff"
+    },
+    {
+      "id": "data",
+      "label": "Data stores",
+      "y": 462,
+      "h": 130,
+      "color": "#f0f7f2"
+    }
+  ],
+  "flows": [
+    {
+      "id": "deploy",
+      "label": "1 · Deploy a component",
+      "steps": [
+        "You run kubectl apply with a Component resource.",
+        "The component operator sees it and writes ExposedAPI, IdentityConfig and other child resources.",
+        "The API operator creates a VirtualService on canvas/component-gateway.",
+        "The identity operator creates a Keycloak client in realm odari."
+      ]
+    },
+    {
+      "id": "call",
+      "label": "2 · Call an exposed API",
+      "steps": [
+        "A consumer sends a request that reaches istio-ingress.",
+        "istio-ingress matches the VirtualService created for the component.",
+        "Istio forwards the request to the component pod in the components namespace.",
+        "A token from Keycloak authorises the call (OAuth2)."
+      ]
+    },
+    {
+      "id": "inventory",
+      "label": "3 · Inspect the inventory",
+      "steps": [
+        "kubectl port-forward tunnels localhost:8082 to the resource-inventory service.",
+        "The service answers TMF639 Resource Inventory queries over HTTP.",
+        "It reads Component and ExposedAPI objects live from the Kubernetes API (etcd) — there is no inventory database.",
+        "With no Component deployed, GET /resource correctly returns an empty list."
+      ]
+    },
+    {
+      "id": "db",
+      "label": "4 · Reach a database",
+      "steps": [
+        "Port-forward localhost:5432 to canvas-postgresql for auth data (DBeaver).",
+        "Port-forward localhost:27017 to canvas-svcinv-mongodb for inventory data (Compass).",
+        "Both databases are ClusterIP-only; nothing outside the cluster can reach them directly."
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ps",
+      "layer": "laptop",
+      "x": 30,
+      "y": 56,
+      "w": 150,
+      "h": 52,
+      "label": "PowerShell / kubectl",
+      "kind": "client",
+      "doc": "Where you run helm, kubectl and podman. KIND_EXPERIMENTAL_PROVIDER=podman must be set in each new shell so Kind talks to Podman rather than Docker."
+    },
+    {
+      "id": "pf",
+      "layer": "laptop",
+      "x": 196,
+      "y": 56,
+      "w": 165,
+      "h": 52,
+      "label": "port-forward tunnels",
+      "kind": "client",
+      "doc": "kubectl port-forward opens a tunnel from a localhost port straight to a pod. It bypasses Service type entirely, which is why LoadBalancer <pending> does not block you."
+    },
+    {
+      "id": "tools",
+      "layer": "laptop",
+      "x": 377,
+      "y": 56,
+      "w": 220,
+      "h": 52,
+      "label": "Browser · DBeaver · Compass",
+      "kind": "client",
+      "doc": "The clients you point at the tunnelled ports: a browser for Keycloak and the inventory API, DBeaver for PostgreSQL, MongoDB Compass for the service inventory."
+    },
+    {
+      "id": "ingress",
+      "layer": "node",
+      "x": 640,
+      "y": 170,
+      "w": 200,
+      "h": 54,
+      "label": "istio-ingress",
+      "sublabel": "LoadBalancer · <pending>",
+      "kind": "infra",
+      "doc": "The Envoy gateway that fronts the mesh. Locally it reports LoadBalancer with EXTERNAL-IP <pending> because Kind has no cloud provider; this is expected and harmless. The Canvas chart's post-install hook patches it back to LoadBalancer even after you set ClusterIP."
+    },
+    {
+      "id": "gateway",
+      "layer": "node",
+      "x": 640,
+      "y": 240,
+      "w": 200,
+      "h": 54,
+      "label": "component-gateway",
+      "sublabel": "Istio Gateway (ns canvas)",
+      "kind": "infra",
+      "doc": "An Istio Gateway resource created by the Canvas. VirtualServices generated from components attach to it, so every exposed API shares one entry point and one set of TLS/host rules."
+    },
+    {
+      "id": "apiop",
+      "layer": "node",
+      "x": 370,
+      "y": 170,
+      "w": 200,
+      "h": 54,
+      "label": "api-operator-istio",
+      "sublabel": "watches ExposedAPI",
+      "kind": "operator",
+      "doc": "Turns each ExposedAPI into an Istio VirtualService and ServiceMonitor. This is where a TMF Open API declared by a component becomes an actual route. Note: it does not special-case apiType: mcp, unlike the Kong and APISIX variants."
+    },
+    {
+      "id": "compop",
+      "layer": "node",
+      "x": 370,
+      "y": 240,
+      "w": 200,
+      "h": 54,
+      "label": "component-operator",
+      "sublabel": "watches Component",
+      "kind": "operator",
+      "doc": "The heart of the ODA Component model. It reads a Component and decomposes it into ExposedAPI, DependentAPI, IdentityConfig and SecretsManagement resources. It watches the components namespace."
+    },
+    {
+      "id": "identity",
+      "layer": "node",
+      "x": 370,
+      "y": 310,
+      "w": 200,
+      "h": 54,
+      "label": "identityconfig-operator",
+      "sublabel": "watches IdentityConfig",
+      "kind": "operator",
+      "doc": "Creates Keycloak clients, roles and scopes in realm odari so component APIs can be secured with standard OAuth2 rather than bespoke auth."
+    },
+    {
+      "id": "depapi",
+      "layer": "node",
+      "x": 370,
+      "y": 380,
+      "w": 200,
+      "h": 54,
+      "label": "dependentapi-operator",
+      "sublabel": "watches DependentAPI",
+      "kind": "operator",
+      "doc": "Resolves what a component depends on and registers it with the resource inventory, enabling API discovery between components."
+    },
+    {
+      "id": "webhook",
+      "layer": "node",
+      "x": 30,
+      "y": 170,
+      "w": 180,
+      "h": 54,
+      "label": "compcrdwebhook",
+      "sublabel": "CRD conversion",
+      "kind": "infra",
+      "doc": "A mutating admission webhook that converts Component resources between spec versions (v1beta3, v1beta4, v1). It is why the Canvas can accept N-2 versions of the standard."
+    },
+    {
+      "id": "certmgr",
+      "layer": "node",
+      "x": 30,
+      "y": 240,
+      "w": 180,
+      "h": 54,
+      "label": "cert-manager",
+      "sublabel": "ns cert-manager",
+      "kind": "infra",
+      "doc": "Provides the TLS certificates the webhook uses. Installed by the Canvas chart itself — never install it separately, or the post-install hook fails with an x509 error."
+    },
+    {
+      "id": "keycloak",
+      "layer": "node",
+      "x": 30,
+      "y": 310,
+      "w": 180,
+      "h": 54,
+      "label": "Keycloak",
+      "sublabel": "realm odari",
+      "kind": "service",
+      "doc": "Identity provider. Issues tokens and holds clients/roles for components. Admin console is reachable only via port-forward to localhost:8080."
+    },
+    {
+      "id": "resinv",
+      "layer": "node",
+      "x": 30,
+      "y": 380,
+      "w": 180,
+      "h": 54,
+      "label": "resource-inventory",
+      "sublabel": "TMF639 v5 · live K8s read",
+      "kind": "service",
+      "doc": "TMF639 Resource Inventory v5. This is a READ-THROUGH projection over the Kubernetes API, not a database application: it lists Component and ExposedAPI objects and returns them as TMF639 Resource entities. Its service account can only get/list those two resource types. It writes to no database."
+    },
+    {
+      "id": "component",
+      "layer": "node",
+      "x": 640,
+      "y": 310,
+      "w": 200,
+      "h": 96,
+      "label": "ODA Component",
+      "sublabel": "ns components · not deployed yet",
+      "kind": "component",
+      "doc": "A vendor-supplied workload plus a Component resource declaring its exposed APIs, dependent APIs and identity. Nothing is deployed here yet — kubectl get components -A returns nothing. This is the piece you will add."
+    },
+    {
+      "id": "pg",
+      "layer": "data",
+      "x": 110,
+      "y": 498,
+      "w": 210,
+      "h": 54,
+      "label": "PostgreSQL",
+      "sublabel": "canvas-postgresql :5432",
+      "kind": "storage",
+      "doc": "Holds Keycloak's authentication data. ClusterIP only. Reach it with port-forward to localhost:5432; user postgres, password from the canvas-postgresql secret."
+    },
+    {
+      "id": "mongo",
+      "layer": "data",
+      "x": 390,
+      "y": 498,
+      "w": 220,
+      "h": 54,
+      "label": "MongoDB",
+      "sublabel": "canvas-svcinv-mongodb :27017 (info svc)",
+      "kind": "storage",
+      "doc": "Service-inventory MongoDB, created by the canvas-info-service chart, not by the resource inventory. Verified to contain only the default admin/config/local databases — no Canvas data. ClusterIP only; browse with MongoDB Compass on localhost:27017."
+    },
+    {
+      "id": "etcd",
+      "layer": "data",
+      "x": 680,
+      "y": 498,
+      "w": 220,
+      "h": 54,
+      "label": "etcd (cluster state)",
+      "sublabel": "inside kind-control-plane",
+      "kind": "storage",
+      "doc": "Kubernetes' own store and the REAL backing store for the Canvas inventory's data: every Component, ExposedAPI and Helm release lives here. It is why the cluster survives a Podman VM restart without reinstalling anything."
+    }
+  ],
+  "edges": [
+    {
+      "from": "ps",
+      "to": "pf",
+      "label": "kubectl",
+      "style": "solid"
+    },
+    {
+      "from": "pf",
+      "to": "tools",
+      "label": "localhost:PORT",
+      "style": "solid"
+    },
+    {
+      "from": "webhook",
+      "to": "certmgr",
+      "label": "TLS",
+      "style": "dashed"
+    },
+    {
+      "from": "compop",
+      "to": "apiop",
+      "label": "creates ExposedAPI",
+      "style": "solid"
+    },
+    {
+      "from": "compop",
+      "to": "identity",
+      "label": "creates IdentityConfig",
+      "style": "solid"
+    },
+    {
+      "from": "compop",
+      "to": "depapi",
+      "label": "creates DependentAPI",
+      "style": "solid"
+    },
+    {
+      "from": "apiop",
+      "to": "gateway",
+      "label": "VirtualService",
+      "style": "solid"
+    },
+    {
+      "from": "gateway",
+      "to": "ingress",
+      "label": "routes",
+      "style": "solid"
+    },
+    {
+      "from": "apiop",
+      "to": "component",
+      "label": "routes to",
+      "style": "dashed"
+    },
+    {
+      "from": "identity",
+      "to": "keycloak",
+      "label": "clients / roles",
+      "style": "solid"
+    },
+    {
+      "from": "depapi",
+      "to": "resinv",
+      "label": "registers",
+      "style": "solid"
+    },
+    {
+      "from": "keycloak",
+      "to": "pg",
+      "label": "",
+      "style": "solid"
+    },
+    {
+      "from": "resinv",
+      "to": "etcd",
+      "label": "reads K8s API",
+      "style": "dashed"
+    },
+    {
+      "from": "component",
+      "to": "mongo",
+      "label": "info svc",
+      "style": "dashed"
+    }
+  ],
+  "flowPaths": {
+    "deploy": [
+      "ps",
+      "compop",
+      "apiop",
+      "gateway",
+      "component"
+    ],
+    "call": [
+      "ingress",
+      "gateway",
+      "component",
+      "keycloak"
+    ],
+    "inventory": [
+      "pf",
+      "resinv",
+      "etcd"
+    ],
+    "db": [
+      "pf",
+      "pg",
+      "mongo"
+    ]
+  }
+}

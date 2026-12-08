@@ -1,0 +1,17 @@
+{
+  "$comment": [
+    "Errata applied at render time to notes/extracted/oda-notes.json.",
+    "The .docx is frozen (owned by the author), so fixes live here instead.",
+    "Each rule matches by exact text. If the docx is later corrected in Word,",
+    "the rule stops matching and docx_extract.py warns so it can be deleted.",
+    "Keep this list SHORT: only defects that would break a reader following the page."
+  ],
+  "corrections": [
+    {
+      "id": "C2",
+      "match": "Alternatively, execute\nkubectl delete crd (kubectl get crd -o name | Select-String \"cert-manager.io\")",
+      "replace": "Alternatively, execute (PowerShell):\nkubectl get crd -o name | Select-String \"cert-manager.io\" | ForEach-Object { kubectl delete $_ }",
+      "note": "Shell grouping '(...)' is invalid PowerShell; replaced with a working pipeline."
+    }
+  ]
+}

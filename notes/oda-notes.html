@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODA Canvas — Local Setup Runbook</title>
+<link
+  href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+  rel="stylesheet"
+  integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+  crossorigin="anonymous">
+<style>
+  :root {
+    --accent: #0b5ed7;
+    --accent-dark: #0b3d91;
+  }
+  body { background: #f6f8fa; scroll-behavior: smooth; }
+
+  .doc-head {
+    background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+    color: #fff;
+  }
+  .doc-head .meta { color: #cfe2ff; font-size: .8rem; }
+
+  /* ---- left rail ---- */
+  .rail { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; }
+  .rail a {
+    text-decoration: none; color: #495057; display: block;
+    padding: .25rem .5rem; border-radius: .25rem; font-size: .9rem;
+    border-left: 3px solid transparent;
+  }
+  .rail a:hover { background: #e9ecef; color: var(--accent); }
+  .rail a.active {
+    background: #e7f1ff; color: var(--accent);
+    border-left-color: var(--accent); font-weight: 600;
+  }
+  .rail .num {
+    display: inline-block; width: 1.4rem; font-variant-numeric: tabular-nums;
+    color: #6c757d; font-weight: 600;
+  }
+
+  /* ---- steps ---- */
+  .step { scroll-margin-top: 1rem; }
+  .step-header {
+    display: flex; align-items: center; gap: .75rem;
+    border-bottom: 2px solid #dee2e6; padding-bottom: .5rem; margin-bottom: 1rem;
+  }
+  .step-badge {
+    flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%;
+    background: var(--accent); color: #fff; display: grid; place-items: center;
+    font-weight: 700; font-size: .95rem;
+  }
+  .step-title { font-size: 1.15rem; font-weight: 600; margin: 0; color: #212529; }
+  .sub-head { font-size: .85rem; font-weight: 700; text-transform: uppercase;
+              letter-spacing: .04em; color: #6c757d; margin: 1.5rem 0 .6rem; }
+
+  /* ---- code ---- */
+  .code-wrap { position: relative; margin-bottom: .9rem; }
+  .code-wrap pre {
+    background: #0d1117; color: #e6edf3; border-radius: .375rem;
+    padding: .9rem 3.2rem .9rem 1rem;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: .83rem; line-height: 1.5;
+    white-space: pre-wrap; word-break: break-word; margin: 0;
+  }
+  .code-wrap pre.is-output { background: #f8f9fa; color: #212529;
+    border: 1px solid #dee2e6; }
+  .code-wrap pre.is-output::before {
+    content: "expected output"; display: block; margin-bottom: .4rem;
+    font-size: .68rem; letter-spacing: .06em; text-transform: uppercase;
+    color: #adb5bd; font-family: system-ui, sans-serif;
+  }
+  .copy-btn {
+    position: absolute; top: .45rem; right: .45rem;
+    font-size: .7rem; padding: .15rem .45rem; opacity: .55;
+  }
+  .copy-btn:hover, .copy-btn:focus { opacity: 1; }
+
+  /* ---- callouts ---- */
+  .callout {
+    border-left: 4px solid; border-radius: .3rem; padding: .7rem .9rem;
+    margin-bottom: .9rem; font-size: .92rem; background: #fff;
+  }
+  .callout .callout-label {
+    font-size: .68rem; font-weight: 700; letter-spacing: .06em;
+    text-transform: uppercase; display: block; margin-bottom: .15rem;
+  }
+  .callout-note  { border-color: #0dcaf0; background: #e7f8fb; }
+  .callout-note  .callout-label { color: #087990; }
+  .callout-warn  { border-color: #ffc107; background: #fff8e1; }
+  .callout-warn  .callout-label { color: #997404; }
+  .callout-why   { border-color: #6f42c1; background: #f3eefc; }
+  .callout-why   .callout-label { color: #59359a; }
+  .callout-check { border-color: #198754; background: #e9f7ef; }
+  .callout-check .callout-label { color: #146c43; }
+
+  code.inline { background: #eef1f4; color: #c7254e; padding: .1rem .3rem;
+                border-radius: .25rem; font-size: .85em; }
+  .table-sm td, .table-sm th { font-size: .875rem; vertical-align: top; }
+  .muted-small { font-size: .8rem; color: #6c757d; }
+
+  /* ---- architecture diagram ---- */
+  .arch-svg {
+    width: 100%; height: auto; display: block;
+    background: #fff; border: 1px solid #e3e6ea; border-radius: .5rem;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .arch-layer-label {
+    font-size: 12px; font-weight: 700; fill: #64748b;
+    text-transform: uppercase; letter-spacing: .08em;
+  }
+  .arch-node rect {
+    fill: #fff; stroke: #cbd5e1; stroke-width: 1.5;
+    transition: stroke .15s, fill .15s, stroke-width .15s;
+  }
+  .arch-node { cursor: pointer; outline: none; }
+  .arch-node:hover rect { stroke: var(--accent); stroke-width: 2.5; }
+  .arch-node:focus-visible rect { stroke: var(--accent); stroke-width: 3; }
+  .arch-node.is-selected rect {
+    stroke: var(--accent); stroke-width: 3; fill: #eaf2ff;
+  }
+  .arch-node-label {
+    font-size: 13.5px; font-weight: 600; fill: #1e293b;
+    text-anchor: middle; pointer-events: none;
+  }
+  .arch-node-sub {
+    font-size: 11px; fill: #64748b;
+    text-anchor: middle; pointer-events: none;
+  }
+  /* kind accents */
+  .kind-operator rect { stroke: #7c3aed; }
+  .kind-service  rect { stroke: #0ea5e9; }
+  .kind-storage  rect { stroke: #16a34a; }
+  .kind-component rect { stroke: #f59e0b; stroke-dasharray: 6 4; }
+  .kind-client   rect { stroke: #94a3b8; }
+  .kind-infra    rect { stroke: #64748b; }
+
+  .arch-edge { stroke: #cbd5e1; stroke-width: 1.5; transition: stroke .15s, stroke-width .15s; }
+  .arch-edge-label {
+    font-size: 10.5px; fill: #94a3b8; text-anchor: middle;
+    paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round;
+  }
+
+  /* flow highlighting dims everything not on the path */
+  .arch-svg.has-flow .arch-node:not(.is-active) { opacity: .38; }
+  .arch-svg.has-flow .arch-edge:not(.is-active) { opacity: .18; }
+  .arch-edge.is-active { stroke: var(--accent); stroke-width: 3; }
+  .arch-node.is-active rect {
+    stroke: var(--accent); stroke-width: 3; fill: #eaf2ff;
+  }
+  .arch-node, .arch-edge { transition: opacity .18s; }
+
+  .arch-info { position: sticky; top: 1rem; }
+  .arch-info .card-body { min-height: 12rem; }
+
+  #search { font-size: .875rem; }
+  mark { padding: 0 .15em; background: #fff3cd; }
+
+  @media print {
+    .rail, .copy-btn, #search { display: none !important; }
+    .col-lg-9 { width: 100% !important; }
+    .doc-head { background: var(--accent-dark) !important;
+                -webkit-print-color-adjust: exact; }
+    .step { break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+
+<header class="doc-head py-4 mb-4">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+      <div>
+        <h1 class="h3 mb-1" id="doc-title">TM Forum ODA Canvas — Local Setup</h1>
+        <p class="mb-0">A step-by-step runbook to stand up the Canvas and host your own components on a local Kind cluster.</p>
+      </div>
+      <div class="meta text-end">
+        <div>Content synced <span id="synced-at">—</span></div>
+        <div>Windows 11 · Podman (WSL) · Kind</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="container pb-5">
+  <div class="row g-4">
+
+    <div class="col-lg-3 d-none d-lg-block">
+      <div class="rail">
+        <input id="search" type="search" class="form-control mb-3"
+               placeholder="Filter commands and text…" aria-label="Filter">
+        <div class="fw-semibold text-uppercase small text-muted mb-2">Steps</div>
+        <nav id="toc-steps" aria-label="Steps"></nav>
+        <div class="fw-semibold text-uppercase small text-muted mt-3 mb-2 d-none" id="toc-appendix-label">Appendix</div>
+        <nav id="toc-appendix" aria-label="Appendix"></nav>
+      </div>
+    </div>
+
+    <div class="col-lg-9">
+      <div id="runbook"></div>
+
+      <div id="load-error" class="alert alert-danger d-none"></div>
+
+      <p class="muted-small border-top pt-3 mt-4">
+        Generated from <code>notes/runbook.md</code> via <code>tools/build_runbook.py</code>.
+        Edit the Markdown, then rerun the builder — do not edit the HTML by hand.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script
+  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+  integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+  crossorigin="anonymous"></script>
+<script>
+"use strict";
+
+/* ============================ utilities ============================ */
+
+const esc = (s) => String(s ?? "")
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+/** Inline formatting for prose: `code`, **bold**, *italic*, [link](url). */
+function inline(text) {
+  let s = esc(text);
+  s = s.replace(/`([^`]+)`/g, '<code class="inline">$1</code>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/(^|\W)\*([^*]+)\*(?=\W|$)/g, "$1<em>$2</em>");
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,
+                '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  return s;
+}
+
+const el = (tag, attrs = {}, html = "") => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") n.className = v; else n.setAttribute(k, v);
+  }
+  if (html) n.innerHTML = html;
+  return n;
+};
+
+/* ============================ architecture diagram ============================ */
+
+const ARCH = { data: null, svg: null, selected: null };
+
+function archDiagram() {
+  const wrap = el("div", { class: "arch-wrap mb-4" });
+  const title = el("h3", { class: "sub-head" },
+    "Interactive architecture — click a box to see what it does");
+  wrap.appendChild(title);
+
+  const bar = el("div", { class: "d-flex flex-wrap gap-2 mb-2 align-items-center" });
+  const flowBtns = el("div", { class: "btn-group btn-group-sm", role: "group" });
+  bar.appendChild(el("span", { class: "muted-small me-1" }, "Highlight a flow:"));
+  bar.appendChild(flowBtns);
+  const reset = el("button", { class: "btn btn-sm btn-outline-secondary", type: "button" }, "Reset");
+  bar.appendChild(reset);
+  wrap.appendChild(bar);
+
+  const panels = el("div", { class: "row g-3" });
+  const svgHost = el("div", { class: "col-lg-8" });
+  const infoHost = el("div", { class: "col-lg-4" });
+  const info = el("div", { class: "arch-info card shadow-sm" });
+  info.appendChild(el("div", { class: "card-body" },
+    `<div class="muted-small text-uppercase fw-semibold mb-1">Details</div>
+     <p class="mb-0" id="arch-default">
+       The diagram shows the layers you build in this runbook. Click any box for what it is
+       and how it relates to the TM Forum standard.
+     </p>`));
+  infoHost.appendChild(info);
+  panels.appendChild(svgHost);
+  panels.appendChild(infoHost);
+  wrap.appendChild(panels);
+
+  // Build once the data is available; renderBlock runs after load(), so it is.
+  if (!ARCH.data) {
+    svgHost.innerHTML = '<div class="alert alert-warning mb-0">Architecture data not loaded.</div>';
+    return wrap;
+  }
+  svgHost.appendChild(buildSvg());
+
+  ARCH.data.flows.forEach(f => {
+    const b = el("button", {
+      class: "btn btn-sm btn-outline-primary", type: "button", "data-flow": f.id
+    }, esc(f.label));
+    b.addEventListener("click", () => selectFlow(f.id, flowBtns, reset));
+    flowBtns.appendChild(b);
+  });
+  reset.addEventListener("click", () => { selectNode(null, info); clearFlow(flowBtns); });
+
+  return wrap;
+}
+
+function buildSvg() {
+  const d = ARCH.data;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", d.viewBox);
+  svg.setAttribute("class", "arch-svg");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "ODA Canvas local architecture");
+
+  const mk = (tag, attrs = {}) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  };
+
+  // Layer bands. The label sits in the band's own header strip so edges
+  // drawn later never run through the text.
+  d.layers.forEach(L => {
+    svg.appendChild(mk("rect", {
+      x: 8, y: L.y + 6, width: 984, height: L.h - 12,
+      rx: 10, fill: L.color, stroke: "#dfe4ea"
+    }));
+    const t = mk("text", { x: 20, y: L.y + 26, class: "arch-layer-label" });
+    t.textContent = L.label;
+    svg.appendChild(t);
+  });
+
+  const nodeById = new Map(d.nodes.map(n => [n.id, n]));
+
+  // Where an edge leaves/enters a box: pick the side facing the target so the
+  // line runs between borders instead of through box interiors.
+  const anchor = (a, b) => {
+    const ax = a.x + a.w / 2, ay = a.y + a.h / 2;
+    const bx = b.x + b.w / 2, by = b.y + b.h / 2;
+    const dx = bx - ax, dy = by - ay;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      const sx = dx >= 0 ? a.x + a.w : a.x;
+      const tx = dx >= 0 ? b.x : b.x + b.w;
+      return [sx, ay, tx, by];
+    }
+    const sy = dy >= 0 ? a.y + a.h : a.y;
+    const ty = dy >= 0 ? b.y : b.y + b.h;
+    return [ax, sy, bx, ty];
+  };
+
+  // Edges first so boxes sit on top
+  d.edges.forEach(e => {
+    const a = nodeById.get(e.from), b = nodeById.get(e.to);
+    if (!a || !b) return;
+    const [x1, y1, x2, y2] = anchor(a, b);
+    const line = mk("line", {
+      x1, y1, x2, y2, class: "arch-edge",
+      "stroke-dasharray": e.style === "dashed" ? "5 4" : "none",
+      "marker-end": "url(#arrow)"
+    });
+    line.dataset.from = e.from; line.dataset.to = e.to;
+    svg.appendChild(line);
+
+    if (e.label) {
+      const lx = (x1 + x2) / 2, ly = (y1 + y2) / 2 - 4;
+      const lab = mk("text", { x: lx, y: ly, class: "arch-edge-label" });
+      lab.textContent = e.label;
+      svg.appendChild(lab);
+    }
+  });
+
+  // Arrowhead marker
+  const defs = mk("defs");
+  const marker = mk("marker", {
+    id: "arrow", viewBox: "0 0 10 10", refX: 9, refY: 5,
+    markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse"
+  });
+  marker.appendChild(mk("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: "#94a3b8" }));
+  defs.appendChild(marker);
+  svg.insertBefore(defs, svg.firstChild);
+
+  // Nodes
+  d.nodes.forEach(n => {
+    const g = mk("g", { class: `arch-node kind-${n.kind}`, tabindex: "0",
+                        role: "button", "aria-label": n.label });
+    g.dataset.id = n.id;
+    g.appendChild(mk("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 7 }));
+
+    const lines = n.sublabel ? 2 : 1;
+    const cy = n.y + n.h / 2 - (lines === 2 ? 7 : 0);
+    const t1 = mk("text", { x: n.x + n.w / 2, y: cy, class: "arch-node-label" });
+    t1.textContent = n.label;
+    g.appendChild(t1);
+
+    if (n.sublabel) {
+      const t2 = mk("text", { x: n.x + n.w / 2, y: cy + 17, class: "arch-node-sub" });
+      t2.textContent = n.sublabel;
+      g.appendChild(t2);
+    }
+
+    const pick = () => selectNode(n.id, document.querySelector(".arch-info .card-body"));
+    g.addEventListener("click", pick);
+    g.addEventListener("keydown", ev => {
+      if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); }
+    });
+    svg.appendChild(g);
+  });
+
+  ARCH.svg = svg;
+  return svg;
+}
+
+function selectNode(id, infoBody) {
+  const svg = ARCH.svg;
+  if (!svg) return;
+  svg.classList.remove("has-flow");
+  svg.querySelectorAll(".arch-node").forEach(g => {
+    g.classList.toggle("is-selected", g.dataset.id === id);
+  });
+  ARCH.selected = id;
+
+  if (!infoBody) return;
+  if (!id) {
+    infoBody.innerHTML =
+      `<div class="muted-small text-uppercase fw-semibold mb-1">Details</div>
+       <p class="mb-0">Click any box for what it is and how it relates to the TM Forum standard.</p>`;
+    return;
+  }
+  const n = ARCH.data.nodes.find(x => x.id === id);
+  if (!n) return;
+  infoBody.innerHTML =
+    `<div class="d-flex justify-content-between align-items-start mb-2">
+       <h4 class="h6 mb-0">${esc(n.label)}</h4>
+       <span class="badge text-bg-light text-dark text-uppercase">${esc(n.kind)}</span>
+     </div>
+     ${n.sublabel ? `<div class="muted-small mb-2">${esc(n.sublabel)}</div>` : ""}
+     <p class="mb-0">${esc(n.doc)}</p>`;
+}
+
+function selectFlow(id, group, resetBtn) {
+  const f = ARCH.data.flows.find(x => x.id === id);
+  const path = ARCH.data.flowPaths[id] || [];
+  const svg = ARCH.svg;
+  if (!f || !svg) return;
+
+  [...group.children].forEach(b => {
+    b.classList.toggle("btn-primary", b.dataset.flow === id);
+    b.classList.toggle("btn-outline-primary", b.dataset.flow !== id);
+  });
+
+  svg.classList.add("has-flow");
+  svg.querySelectorAll(".arch-node").forEach(g =>
+    g.classList.toggle("is-active", path.includes(g.dataset.id)));
+  svg.querySelectorAll(".arch-edge").forEach(l =>
+    l.classList.toggle("is-active",
+      path.includes(l.dataset.from) && path.includes(l.dataset.to)));
+
+  const infoBody = document.querySelector(".arch-info .card-body");
+  infoBody.innerHTML =
+    `<div class="muted-small text-uppercase fw-semibold mb-2">${esc(f.label)}</div>
+     <ol class="ps-3 mb-0">${f.steps.map(s => `<li class="mb-2">${esc(s)}</li>`).join("")}</ol>`;
+}
+
+function clearFlow(group) {
+  const svg = ARCH.svg;
+  if (svg) {
+    svg.classList.remove("has-flow");
+    svg.querySelectorAll(".is-active, .is-selected").forEach(n => n.classList.remove("is-active", "is-selected"));
+  }
+  [...group.children].forEach(b => {
+    b.classList.remove("btn-primary");
+    b.classList.add("btn-outline-primary");
+  });
+  selectNode(null, document.querySelector(".arch-info .card-body"));
+}
+
+/* ============================ rendering ============================ */
+
+const CALLOUT_LABELS = {
+  note: "Note", warn: "Important", why: "Why this works", check: "How to verify"
+};
+
+function renderCode(text, lang) {
+  // Treat shell-free blocks as illustrative output when they look like a
+  // console table (uppercase headers + aligned columns) rather than commands.
+  const isOutput = lang === "text";
+  const wrap = el("div", { class: "code-wrap" });
+  const pre = el("pre", { class: isOutput ? "is-output" : "" }, esc(text));
+  wrap.appendChild(pre);
+
+  const btn = el("button", {
+    class: "btn btn-sm btn-outline-light copy-btn",
+    type: "button",
+    "aria-label": "Copy to clipboard"
+  }, "Copy");
+
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = "Copied";
+      btn.classList.replace("btn-outline-light", "btn-success");
+    } catch {
+      // clipboard API needs a secure context; fall back to a selection copy
+      const r = document.createRange();
+      r.selectNodeContents(pre);
+      const sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(r);
+      btn.textContent = "Select & copy";
+    }
+    setTimeout(() => {
+      btn.textContent = "Copy";
+      btn.classList.remove("btn-success");
+      btn.classList.add("btn-outline-light");
+    }, 1600);
+  });
+
+  if (!isOutput) wrap.appendChild(btn);
+  return wrap;
+}
+
+function renderTable(rows) {
+  const [head, ...body] = rows;
+  const t = el("table", { class: "table table-sm table-bordered align-middle mb-3" });
+  t.appendChild(el("thead", { class: "table-light" },
+    `<tr>${head.map(h => `<th>${inline(h)}</th>`).join("")}</tr>`));
+  const tb = el("tbody");
+  body.forEach(r => tb.appendChild(
+    el("tr", {}, r.map(c => `<td>${inline(c)}</td>`).join(""))));
+  t.appendChild(tb);
+  const scroll = el("div", { class: "table-responsive" });
+  scroll.appendChild(t);
+  return scroll;
+}
+
+function renderBlock(b) {
+  switch (b.type) {
+    case "p":       return el("p", { class: "mb-2" }, inline(b.text));
+    case "code":    return renderCode(b.text, b.lang);
+    case "callout": return el("div", { class: `callout callout-${b.kind}` },
+      `<span class="callout-label">${CALLOUT_LABELS[b.kind] || b.kind}</span>${inline(b.text)}`);
+    case "table":   return renderTable(b.rows);
+    case "h4":      return el("h5", { class: "sub-head" }, esc(b.text));
+    case "arch":    return archDiagram();
+    case "list": {
+      const tag = b.ordered ? "ol" : "ul";
+      const list = el(tag, { class: "mb-3 ps-4" },
+        b.items.map(i => `<li>${inline(i)}</li>`).join(""));
+      return list;
+    }
+    default: return null;
+  }
+}
+
+function renderStep(step, host) {
+  const sec = el("section", { class: "step mb-5", id: step.id });
+  sec.appendChild(el("div", { class: "step-header" },
+    `<span class="step-badge">${esc(step.number || "•")}</span>
+     <h2 class="step-title">${esc(step.title)}</h2>`));
+
+  step.subsections.forEach(sub => {
+    if (sub.heading) sec.appendChild(el("h3", { class: "sub-head" }, esc(sub.heading)));
+    sub.blocks.forEach(b => {
+      const node = renderBlock(b);
+      if (node) sec.appendChild(node);
+    });
+  });
+
+  host.appendChild(sec);
+  return sec;
+}
+
+function buildToc(data) {
+  const steps = document.getElementById("toc-steps");
+  data.steps.forEach(s => {
+    steps.appendChild(el("a", { href: "#" + s.id, "data-target": s.id },
+      `<span class="num">${esc(s.number || "")}</span>${esc(s.title)}`));
+  });
+
+  const appx = document.getElementById("toc-appendix");
+  if (data.sections.length) {
+    document.getElementById("toc-appendix-label").classList.remove("d-none");
+    data.sections.forEach(s => {
+      appx.appendChild(el("a", { href: "#" + s.id, "data-target": s.id },
+        `<span class="num">•</span>${esc(s.title)}`));
+    });
+  }
+}
+
+/* ============================ scrollspy ============================ */
+
+function initSpy() {
+  const links = [...document.querySelectorAll(".rail a")];
+  const byId = new Map(links.map(a => [a.dataset.target, a]));
+  const sections = [...document.querySelectorAll("section.step")];
+
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(l => l.classList.remove("active"));
+      const a = byId.get(e.target.id);
+      if (a) a.classList.add("active");
+    });
+  }, { rootMargin: "-15% 0px -75% 0px" });
+
+  sections.forEach(s => obs.observe(s));
+}
+
+/* ============================ search filter ============================ */
+
+function initSearch() {
+  const input = document.getElementById("search");
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll("section.step").forEach(sec => {
+      if (!q) { sec.style.display = ""; return; }
+      sec.style.display = sec.textContent.toLowerCase().includes(q) ? "" : "none";
+    });
+  });
+}
+
+/* ============================ boot ============================ */
+
+(async function boot() {
+  const host = document.getElementById("runbook");
+  try {
+    const [res, archRes] = await Promise.all([
+      fetch("extracted/runbook.json", { cache: "no-store" }),
+      fetch("extracted/architecture.json", { cache: "no-store" })
+    ]);
+    if (!res.ok) throw new Error(`extracted/runbook.json → HTTP ${res.status}`);
+    const data = await res.json();
+
+    if (archRes.ok) ARCH.data = await archRes.json();
+
+    document.getElementById("doc-title").textContent = data.title;
+    document.getElementById("synced-at").textContent =
+      new Date().toLocaleDateString(undefined,
+        { year: "numeric", month: "short", day: "numeric" });
+
+    data.steps.forEach(s => renderStep(s, host));
+    data.sections.forEach(s => renderStep(s, host));
+
+    buildToc(data);
+    initSpy();
+    initSearch();
+
+  } catch (err) {
+    const box = document.getElementById("load-error");
+    box.classList.remove("d-none");
+    box.innerHTML =
+      `<strong>Could not load the runbook.</strong> ${esc(err.message)}<br>
+       Run <code>python tools/build_runbook.py</code>, then serve the folder over HTTP
+       (e.g. <code>python -m http.server</code> from <code>notes/</code>).
+       Opening this file directly from disk (<code>file://</code>) will not work.`;
+  }
+})();
+</script>
+</body>
+</html>

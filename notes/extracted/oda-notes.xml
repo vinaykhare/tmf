@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oda-notes>
+  <h1>Reference Material</h1>
+  <h2>About ODA Canvas on BASS</h2>
+  <url>https://bass.netcracker.com/display/Analytics/ODA+Canvas</url>
+  <h2>NC on TMF</h2>
+  <url>https://www.tmforum.org/oda/directory/software-providers/directory/netcracker</url>
+  <h1>Presentation Content</h1>
+  <bullet>What is ODA Canvas:</bullet>
+  <li>Execution Environment (PaaS) built natively on top of Kubernetes.</li>
+  <bullet>Think of it this way:</bullet>
+  <li>Kubernetes knows how to manage generic containers, Pods, Deployments, and Services.</li>
+  <li>ODA Canvas teaches Kubernetes how to speak TM Forum Open Digital Architecture. It adds intelligent controllers (operators) that automatically handle telecommunications-specific requirements: exposing standardized Open APIs (TMF620, TMF622, etc.), provisioning API gateways, wiring security policies, and managing service discovery.</li>
+  <blank></blank>
+  <bullet>Canvas Design</bullet>
+  <bullet>CRDs:</bullet>
+  <li>In standard Kubernetes, you have default resources: Pod, Service, Ingress, Deployment.</li>
+  <li>A Custom Resource Definition (CRD) extends Kubernetes with new, domain-specific object types. When you install ODA Canvas CRDs, Kubernetes gains a native understanding of TM Forum concepts.</li>
+  <bullet>Canvas Installation</bullet>
+  <bullet>CTK for the Canvas</bullet>
+  <bullet>TDD and BDD</bullet>
+  <bullet>ODA Components</bullet>
+  <bullet>ODA Component CTK</bullet>
+  <h1>Know names in NC for this</h1>
+  <p>Manoj K Nair manoj.k.nair@netcracker.com</p>
+  <p>Abinash Vishwakarma abinash.vishwakarma@NetCracker.com (SDNC India xseed)</p>
+  <p>Krishnan Varadarajan Villivakkam krishnan.villivakkam@netcracker.com created Bite Size learning sessions on TM Forum</p>
+  <h1>Canvas Installation Steps followed</h1>
+  <li>Install podman from Software Center.</li>
+  <li>Install kind by executing the following command in poweshell:</li>
+  <code>curl.exe -Lo "$env:LOCALAPPDATA\Microsoft\WindowsApps\kind.exe" https://kind.sigs.k8s.io/dl/v0.22.0/kind-windows-amd64</code>
+  <li>Install kubectl by executing the following command in powershell:</li>
+  <code>curl.exe -Lo "$env:LOCALAPPDATA\Microsoft\WindowsApps\kubectl.exe" https://dl.k8s.io/release/v1.30.0/bin/windows/amd64/kubectl.exe</code>
+  <li>Install helm by executing the following command in powershell:</li>
+  <code>curl.exe -Lo helm.zip https://get.helm.sh/helm-v3.15.0-windows-amd64.zip; Expand-Archive -Path helm.zip -DestinationPath . -Force; Move-Item -Path .\windows-amd64\helm.exe -Destination "$env:LOCALAPPDATA\Microsoft\WindowsApps\helm.exe" -Force; Remove-Item -Recurse -Force helm.zip, windows-amd64</code>
+  <bullet>Start Podman with WSL</bullet>
+  <li>TMF Oda recommends 16GB of minimum RAM. But it observed that we can have 8gb ram with Kind.</li>
+  <li>By default podman with wsl allocates 2gb to podman machine.</li>
+  <li>Change it to 8gb by executing the following commands in powershell:</li>
+  <code>Set-Content -Path "$env:USERPROFILE\.wslconfig" -Value "[wsl2]`nmemory=8GB"</code>
+  <li>Validate the above set-content command execution with the result of following command:</li>
+  <code>Get-Content "$env:USERPROFILE\.wslconfig"
+&gt; Get-Content "$env:USERPROFILE\.wslconfig"</code>
+  <bullet>[wsl2]</bullet>
+  <bullet>memory=8GB</bullet>
+  <bullet>Start the podman machine </bullet>
+  <code>Podman machine start</code>
+  <li>Validate the started machine with the output of following command:</li>
+  <code>podman machine list</code>
+  <bullet>following command should not throw any connection error:</bullet>
+  <code>podman info</code>
+  <blank></blank>
+  <li>We need to tell kind to use Podman as its container runtime engine:</li>
+  <bullet>If kind cluster is not created then:</bullet>
+  <code>$env:KIND_EXPERIMENTAL_PROVIDER="podman"</code>
+  <li>Use the following kind config file to create the Kind Cluster. 
+Save it to your workspace:</li>
+  <blank></blank>
+  <li>And execute the following command:
+kind create cluster --config kind-config.yaml</li>
+  <bullet>Else</bullet>
+  <bullet>Run kind cluster with podman start kind-control-plane</bullet>
+  <li>This steps takes few minutes as it will download Kubernetes control plane image:
+</li>
+  <li>Before we install the ODA Canvas Helm charts, we need to add the required Helm repositories (jetstack for cert-manager, bitnami (needed for key dependencies like Keycloak and PostgreSQL used by the ODA Canvas), and istio provides service mesh for service to service communication).</li>
+  <code>																helm repo add jetstack https://charts.jetstack.io</code>
+  <code>																helm repo add bitnami https://charts.bitnami.com/bitnami</code>
+  <code>helm repo add istio https://istio-release.storage.googleapis.com/charts</code>
+  <code>helm repo update</code>
+  <code>kubectl create namespace istio-system</code>
+  <code>helm install istio-base istio/base -n istio-system</code>
+  <code>helm install istiod istio/istiod -n istio-system --wait</code>
+  <code>kubectl create namespace istio-ingress</code>
+  <code>kubectl label namespace istio-ingress istio-injection=enabled</code>
+  <code>helm install istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --wait --timeout 10m</code>
+  <li>Sometimes this helm install gets timed out even on giving 10m, and fails as:
+Error: INSTALLATION FAILED: context deadline exceeded</li>
+  <li>In this case, check the pod status and that show the running pod as under:
+kubectl get pods -n istio-ingress
+kubectl get pods -n istio-ingress</li>
+  <li>NAME                             READY   STATUS    RESTARTS   AGE</li>
+  <li>istio-ingress-57f4d58466-6528j   1/1     Running   0          6m36s</li>
+  <bullet>Check helm’s release status with following command:</bullet>
+  <code>helm list -n istio-ingress</code>
+  <code>If the result is showing the status as Failed then uninstall and install again as:</code>
+  <code>helm uninstall istio-ingress -n istio-ingress</code>
+  <code>helm install istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --wait --timeout 10m</code>
+  <code>'helm list -n istio-ingress' should show the status as deployed now as under:</code>
+  <code>NAME            NAMESPACE       REVISION        UPDATED                                 STATUS          CHART           APP VERSION</code>
+  <code>istio-ingress   istio-ingress   1               2026-08-13 09:02:39.1957512 +0530 IST   deployed        gateway-1.30.3  1.30.3</code>
+  <code>Update istio for the local setup (not required on cloud) to have nodeport instead of a load balancer:</code>
+  <code>helm upgrade istio-ingress istio/gateway -n istio-ingress --set labels.app=istio-ingress --set labels.istio=ingressgateway --set service.type=ClusterIP --wait --timeout 10m</code>
+  <code>kubectl get svc -n istio-ingress
+Sample Output:</code>
+  <code>NAME            TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)                                      AGE</code>
+  <code>istio-ingress   NodePort   10.96.165.93   &lt;none&gt;        15021:31732/TCP,80:30485/TCP,443:30502/TCP   82m</code>
+  <bullet>Install Cert-Manager</bullet>
+  <code>kubectl create namespace cert-manager</code>
+  <code>helm install cert-manager jetstack/cert-manager -n cert-manager --set installCRDs=true</code>
+  <code>This step is not needed because oda-canvas helm chart comes with its on cert-manager. Remove it with the following commands, if already installed:</code>
+  <code>helm uninstall cert-manager -n cert-manager</code>
+  <code>kubectl delete namespace cert-manager</code>
+  <code>kubectl delete crd clusterissuers.cert-manager.io issuers.cert-manager.io certificates.cert-manager.io cert-manager.io challenges.acme.cert-manager.io orders.acme.cert-manager.io certificaterequests.cert-manager.io</code>
+  <code>Alternatively, execute (PowerShell):
+kubectl get crd -o name | Select-String "cert-manager.io" | ForEach-Object { kubectl delete $_ }</code>
+  <bullet>Install ODA Canvas Umbrella Chart</bullet>
+  <code>Now that all required infrastructure prerequisites are up and running:</code>
+  <code>istio-base &amp; istiod (Control plane)</code>
+  <code>istio-ingress (Ingress Gateway)</code>
+  <code>cert-manager (Certificate management)</code>
+  <code>We are ready to install the ODA Canvas!
+</code>
+  <bullet>Create the canvas namespace</bullet>
+  <code>kubectl create namespace canvas</code>
+  <code>Update Helm repo for the oda-canvas</code>
+  <code>helm repo update oda-canvas</code>
+  <code>Search for exact helm chart name matching oda-canvas</code>
+  <code>helm search repo oda-canvas</code>
+  <code>Output will have the values like:
+oda-canvas/canvas-oda                           1.2.5           v1              A Helm of helm to orchestrate the ODA installation</code>
+  <bullet>Install the oda-canvas Helm chart</bullet>
+  <code>helm install canvas oda-canvas/canvas-oda -n canvas --create-namespace --set=canvas-vault.enabled=false --set=secretsmanagement-operator.enabled=false</code>
+  <code>If timed out, check the logs with following commands:</code>
+  <code>kubectl get pods,jobs -n canvas</code>
+  <code>kubectl describe pod &lt;failed pod name&gt; -n canvas</code>
+  <li>Ex: kubectl describe pod canvas-smanop-595cbd8ffc-95kq4 -n canvas</li>
+  <li>All pods should now transition cleanly to 1/1 Running or Completed!</li>
+  <code>kubectl get pods,jobs -n canvas</code>
+  <li>Everything core to ODA Canvas should be fully deployed and healthy:</li>
+  <code>Keycloak &amp; PostgreSQL (Identity &amp; Auth)</code>
+  <code>API Operator for Istio (Routing &amp; Service Mesh)</code>
+  <code>Component Operator &amp; Webhook (Lifecycle Management)</code>
+  <code>Resource Inventory &amp; Info Service (Service Management)</code>
+  <code>Smanop?? Not an issue:</code>
+  <code>The only pod reporting an issue is canvas-smanop (Secrets Management Operator), which is still trying to spin up because its sub-chart flag in the umbrella chart uses a slightly different key structure (secretsmanagement-operator.enabled=false vs secretsmanagement-operator-vault.enabled=false).</code>
+  <code>Since Vault is disabled, canvas-smanop simply sits idle without blocking anything. </code>
+  <bullet>Check ODA Custom Resource Definitions (CRDs) now:</bullet>
+  <code>kubectl get crd | Select-String "oda.tmforum.org"</code>
+  <li>You should see CRDs like components.oda.tmforum.org and apis.oda.tmforum.org.</li>
+  <code>kubectl get namespaces</code>
+  <li>You should see namespaces like canvas and components ready for component deployment.</li>
+  <blank></blank>
+  <code>Your ODA Canvas environment is ready to use!</code>
+  <h1>Explore the Canvas Services</h1>
+  <code>Get all services under Canvas:
+kubectl get services -n canvas</code>
+  <code>Output Services with sample IPs and Ports:</code>
+  <table>
+    <row>
+      <cell>Services</cell>
+      <cell>Type</cell>
+      <cell>Cluster IP</cell>
+      <cell>Ports</cell>
+    </row>
+    <row>
+      <cell>canvas-depapi-op-svc</cell>
+      <cell>ClusterIP</cell>
+      <cell>10.96.166.111</cell>
+      <cell>443/TCP</cell>
+    </row>
+    <row>
+      <cell>canvas-keycloak</cell>
+      <cell>LoadBalancer</cell>
+      <cell>10.96.118.219</cell>
+      <cell>8083:30894/TCP,8443:32107/TCP</cell>
+    </row>
+    <row>
+      <cell>canvas-keycloak-headless</cell>
+      <cell>ClusterIP</cell>
+      <cell>None</cell>
+      <cell>8083/TCP,8443/TCP</cell>
+    </row>
+    <row>
+      <cell>canvas-pdb-management-operator-metrics</cell>
+      <cell>ClusterIP</cell>
+      <cell>10.96.178.38</cell>
+      <cell>8443/TCP</cell>
+    </row>
+    <row>
+      <cell>canvas-pdb-management-operator-webhook-service</cell>
+      <cell>ClusterIP</cell>
+      <cell>10.96.172.197</cell>
+      <cell>443/TCP</cell>
+    </row>
+    <row>
+      <cell>canvas-postgresql</cell>
+      <cell>ClusterIP</cell>
+      <cell>10.96.114.107</cell>
+      <cell>5432/TCP</cell>
+    </row>
+    <row>
+      <cell>canvas-postgresql-hl</cell>
+      <cell>ClusterIP</cell>
+      <cell>None</cell>
+      <cell>5432/TCP</cell>
+    </row>
+    <row>
+      <cell>canvas-smanop-svc</cell>
+      <cell>ClusterIP</cell>
+      <cell>10.96.8.5</cell>
+      <cell>443/TCP</cell>
+    </row>
+    <row>
+      <cell>canvas-svcinv-mongodb</cell>
+      <cell>ClusterIP</cell>
+      <cell>10.96.95.91</cell>
+      <cell>27017/TCP</cell>
+    </row>
+    <row>
+      <cell>compcrdwebhook</cell>
+      <cell>NodePort</cell>
+      <cell>10.96.182.64</cell>
+      <cell>443:31975/TCP</cell>
+    </row>
+    <row>
+      <cell>idlistkey</cell>
+      <cell>NodePort</cell>
+      <cell>10.96.239.16</cell>
+      <cell>5000:31537/TCP</cell>
+    </row>
+    <row>
+      <cell>info</cell>
+      <cell>ClusterIP</cell>
+      <cell>10.96.185.36</cell>
+      <cell>80/TCP</cell>
+    </row>
+    <row>
+      <cell>pdb-management-operator-service</cell>
+      <cell>ClusterIP</cell>
+      <cell>10.96.221.137</cell>
+      <cell>443/TCP</cell>
+    </row>
+    <row>
+      <cell>resource-inventory</cell>
+      <cell>LoadBalancer</cell>
+      <cell>10.96.221.98</cell>
+      <cell>80:30458/TCP</cell>
+    </row>
+  </table>
+  <blank></blank>
+  <code>Forward the port of Services from previous Step to your local and access the corresponding UI:</code>
+  <code>Keycloak Admin Console (Identity &amp; Access Management)/ canvas-keycloak</code>
+  <code>Keycloak handles identity, security roles, and API client credentials for ODA components.</code>
+  <code>To open Keycloak in your browser:</code>
+  <code>kubectl port-forward svc/canvas-keycloak 8083:8083 -n canvas</code>
+  <code>access the url: http://localhost:8083/auth/</code>
+  <blank></blank>
+  <code>For Admin Console: username is admin, and to get the password, execute the following command:
+[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-keycloak -o jsonpath="{.data.admin-password}")))</code>
+  <code>Postgres DB</code>
+  <code>canvas-postgresql                                ClusterIP      10.96.114.107   &lt;none&gt;        5432/TCP</code>
+  <code>Port Forward</code>
+  <code>kubectl port-forward svc/canvas-postgresql 5432:5432 -n canvas</code>
+  <code>Get DB User:</code>
+  <code>[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-postgresql -o jsonpath="{.data.password}")))</code>
+  <code>Get DB Password:</code>
+  <code>kubectl get secret -n canvas canvas-postgresql -o jsonpath="{.data.postgres-password}</code>
+  <blank></blank>
+</oda-notes>
