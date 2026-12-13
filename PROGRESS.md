@@ -66,3 +66,11 @@ upstream, so SOM's resource-activation step stays stubbed.
 - **2026-12-07** â€” Resource Inventory does **not** use MongoDB; it is a read-through projection over the
   Kubernetes API (etcd behind it). See AGENTS.md.
 - **2026-11-18** â€” SOM mock not deployed as a live component (verified); its YAML existed only in-cluster.
+
+## M0.5-b — fresh Canvas 1.2.6 on this machine (2026-12-13) — DONE
+1.2.5 environment torn down (kind delete + podman prune, 3.5 GB reclaimed; snapshots kept in notes/upgrade/).
+Rebuilt fresh, following the checked-out repo. Verified: **13 Running / 3 Completed / 1 expected error**,
+CRD apiType = openapi, mcp, **a2a**, Component Registry running, resource-inventory v5 -> 200 [].
+Full procedure: notes/upgrade/M0.5-install-1.2.6.md
+New learnings vs 1.2.5: istio repo URL changed (old one 403s), --wait on istio/gateway fails on kind,
+preqrequisitechecks.istio=false replaces the ClusterIP workaround.

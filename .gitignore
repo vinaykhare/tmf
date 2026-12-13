@@ -7,6 +7,9 @@ oda-canvas/
 *.pem
 *.key
 
+# Upgrade scratch with live cluster credentials (regenerate with scripts/capture-upgrade-values.ps1)
+notes/upgrade/upgrade-values.yaml
+
 # Node / build artefacts (our own component projects)
 node_modules/
 build/
@@ -16,3 +19,6 @@ target/
 .DS_Store
 Thumbs.db
 *.swp
+
+# Upgrade/debug logs may contain rendered secret values - never commit
+notes/upgrade/*.log
