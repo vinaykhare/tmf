@@ -39,6 +39,7 @@ Prerequisites: Windows 11, Podman Desktop (WSL backend, 8 GB via `%USERPROFILE%\
 ```powershell
 git clone https://github.com/vinaykhare/tmf
 cd tmf
+git config core.hooksPath .githooks          # enables the pre-commit secret guard
 podman machine start
 powershell -File scripts/setup.ps1   # kind cluster + pinned upstream clone + RBAC pre-check
 ```
