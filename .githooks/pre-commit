@@ -1,0 +1,4 @@
+#!/bin/sh
+# Git invokes this wrapper (Windows git always has sh). The logic lives in pre-commit.ps1.
+# Install once per clone:  git config core.hooksPath .githooks
+exec powershell -NoProfile -ExecutionPolicy Bypass -File "$(dirname "$0")/pre-commit.ps1"
