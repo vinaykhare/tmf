@@ -39,6 +39,7 @@ EXTRACTED = Path("notes/extracted")
 RUNBOOKS = [
     ("notes/runbook.md", "notes/extracted/runbook.json"),
     ("notes/runbook-1.2.6.md", "notes/extracted/runbook-1.2.6.json"),
+    ("notes/runbook-common.md", "notes/extracted/runbook-common.json"),
 ]
 
 CALLOUT_KINDS = {"note", "warn", "why", "check"}
@@ -236,11 +237,11 @@ def build(src, out):
     unnumbered = [s for s in steps if not s["number"]]
 
     # Guard the numbering: a missing or duplicated step number is a silent
-    # content bug that only a careful reader would notice. A document may
-    # legitimately start at 0 ("What you end up with"), in which case the
-    # sequence is 0,1,2,… instead of 1,2,3,…
+    # content bug that only a careful reader would notice. The sequence must be
+    # contiguous but may start anywhere: 0,1,2,… for a manual with a preamble,
+    # 2,3,4,… for an excerpt of shared chapters.
     nums = [int(s["number"]) for s in numbered]
-    start = 0 if nums and nums[0] == 0 else 1
+    start = nums[0] if nums else 1
     expected = list(range(start, len(nums) + start))
     if nums != expected:
         problems = []
