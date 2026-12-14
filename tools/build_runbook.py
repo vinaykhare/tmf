@@ -18,6 +18,14 @@ Output shape:
 
 block = { "type": "p"|"code"|"list"|"callout"|"table"|"h4",
           "text"?, "lang"?, "items"?, "kind"?, "rows"? }
+
+Usage:
+    python tools/build_runbook.py                       # all registered versions
+    python tools/build_runbook.py notes/runbook.md      # one explicit source
+    python tools/build_runbook.py --list                # show the registry
+
+Each source maps to one JSON under notes/extracted/. The HTML page
+(oda-notes.html) offers a version switcher over these.
 """
 
 import json
@@ -25,8 +33,13 @@ import re
 import sys
 from pathlib import Path
 
-SRC = Path("notes/runbook.md")
-OUT = Path("notes/extracted/runbook.json")
+EXTRACTED = Path("notes/extracted")
+
+# source markdown -> output json. The first entry is the page's default.
+RUNBOOKS = [
+    ("notes/runbook.md", "notes/extracted/runbook.json"),
+    ("notes/runbook-1.2.6.md", "notes/extracted/runbook-1.2.6.json"),
+]
 
 CALLOUT_KINDS = {"note", "warn", "why", "check"}
 STEP_RE = re.compile(r"^##\s+(?:(\d+)\.\s+)?(.+?)\s*$")
@@ -144,13 +157,21 @@ def parse_blocks(lines):
     return blocks
 
 
-def main():
-    if not SRC.exists():
-        sys.exit(f"Not found: {SRC}")
+def build(src, out):
+    """Parse one markdown runbook and write its JSON. Returns a summary tuple."""
+    src, out = Path(src), Path(out)
+    if not src.exists():
+        sys.exit(f"Not found: {src}")
 
-    lines = SRC.read_text(encoding="utf-8").splitlines()
+    lines = src.read_text(encoding="utf-8").splitlines()
 
-    title = "ODA Canvas — Local Setup Runbook"
+    # The H1 is the document title, minus a trailing "(prose source)" / "(source)".
+    # The H1 is read from the original lines, before front matter is stripped.
+    title = next(
+        (ln.lstrip("#").strip() for ln in lines if ln.startswith("# ")),
+        src.stem,
+    )
+    title = re.sub(r"\s*\((?:prose\s+)?source\)\s*$", "", title, flags=re.I)
     steps = []
 
     # Everything before the first "## " is the file header/front matter.
@@ -215,9 +236,12 @@ def main():
     unnumbered = [s for s in steps if not s["number"]]
 
     # Guard the numbering: a missing or duplicated step number is a silent
-    # content bug that only a careful reader would notice.
+    # content bug that only a careful reader would notice. A document may
+    # legitimately start at 0 ("What you end up with"), in which case the
+    # sequence is 0,1,2,… instead of 1,2,3,…
     nums = [int(s["number"]) for s in numbered]
-    expected = list(range(1, len(nums) + 1))
+    start = 0 if nums and nums[0] == 0 else 1
+    expected = list(range(start, len(nums) + start))
     if nums != expected:
         problems = []
         if len(set(nums)) != len(nums):
@@ -227,22 +251,48 @@ def main():
         if missing:
             problems.append(f"gap at step(s) {missing}")
         if problems:
-            sys.exit("Step numbering is broken: " + "; ".join(problems) +
+            sys.exit(f"{src.name}: step numbering is broken: " + "; ".join(problems) +
                      f" (found {nums})")
 
     payload = {
         "title": title,
-        "generatedFrom": SRC.name,
+        "generatedFrom": src.name,
         "steps": numbered,
         "sections": unnumbered,
     }
 
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
     nb = sum(len(sub["blocks"]) for s in numbered for sub in s["subsections"])
-    print(f"{SRC.name} -> {OUT} ({len(numbered)} steps, {len(unnumbered)} appendix section(s), {nb} blocks)")
+    return len(numbered), len(unnumbered), nb
+
+
+def main(argv):
+    if argv and argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return
+    if argv and argv[0] == "--list":
+        for s, o in RUNBOOKS:
+            print(f"{s}  ->  {o}")
+        return
+
+    # An explicit source builds just that one; otherwise build the whole registry
+    # so the page's version switcher never points at a stale JSON.
+    targets = []
+    if argv:
+        for arg in argv:
+            src = Path(arg)
+            match = next((o for s, o in RUNBOOKS if Path(s) == src), None)
+            out = match or EXTRACTED / (src.stem + ".json")
+            targets.append((src, out))
+    else:
+        targets = [(Path(s), Path(o)) for s, o in RUNBOOKS]
+
+    for src, out in targets:
+        n_steps, n_appx, nb = build(src, out)
+        print(f"{src.name} -> {out} ({n_steps} steps, {n_appx} appendix section(s), {nb} blocks)")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

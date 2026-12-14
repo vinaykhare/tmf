@@ -175,6 +175,13 @@
         <p class="mb-0">A step-by-step runbook to stand up the Canvas and host your own components on a local Kind cluster.</p>
       </div>
       <div class="meta text-end">
+        <div class="mb-2">
+          <label for="version-select" class="visually-hidden">Canvas version</label>
+          <select id="version-select" class="form-select form-select-sm" aria-label="Canvas version">
+            <option value="runbook-1.2.6">Canvas 1.2.6 (current)</option>
+            <option value="runbook">Canvas 1.2.5 (archived)</option>
+          </select>
+        </div>
         <div>Content synced <span id="synced-at">—</span></div>
         <div>Windows 11 · Podman (WSL) · Kind</div>
       </div>
@@ -202,8 +209,9 @@
       <div id="load-error" class="alert alert-danger d-none"></div>
 
       <p class="muted-small border-top pt-3 mt-4">
-        Generated from <code>notes/runbook.md</code> via <code>tools/build_runbook.py</code>.
-        Edit the Markdown, then rerun the builder — do not edit the HTML by hand.
+        Generated from <code>notes/runbook.md</code> and <code>notes/runbook-1.2.6.md</code> via
+        <code>tools/build_runbook.py</code>. Edit the Markdown, then rerun the builder — do not edit the
+        HTML by hand.
       </p>
     </div>
   </div>
@@ -613,12 +621,30 @@ function initSearch() {
 
 (async function boot() {
   const host = document.getElementById("runbook");
+  const select = document.getElementById("version-select");
+
+  /* The switcher maps ?v=<name> to extracted/<name>.json. The default is the
+     current release; an unknown value falls back to it rather than 404ing. */
+  const DEFAULT_VERSION = "runbook-1.2.6";
+  const known = new Set([...select.options].map(o => o.value));
+
+  const requested = new URLSearchParams(location.search).get("v");
+  const version = known.has(requested) ? requested : DEFAULT_VERSION;
+  select.value = version;
+
+  select.addEventListener("change", () => {
+    const url = new URL(location.href);
+    url.searchParams.set("v", select.value);
+    url.hash = "";
+    location.href = url.toString();
+  });
+
   try {
     const [res, archRes] = await Promise.all([
-      fetch("extracted/runbook.json", { cache: "no-store" }),
+      fetch(`extracted/${version}.json`, { cache: "no-store" }),
       fetch("extracted/architecture.json", { cache: "no-store" })
     ]);
-    if (!res.ok) throw new Error(`extracted/runbook.json → HTTP ${res.status}`);
+    if (!res.ok) throw new Error(`extracted/${version}.json → HTTP ${res.status}`);
     const data = await res.json();
 
     if (archRes.ok) ARCH.data = await archRes.json();

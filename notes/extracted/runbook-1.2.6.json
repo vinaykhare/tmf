@@ -1,0 +1,624 @@
+{
+  "title": "ODA Canvas 1.2.6 — Local Setup Manual (Windows + Podman + Kind)",
+  "generatedFrom": "runbook-1.2.6.md",
+  "steps": [
+    {
+      "id": "what-you-end-up-with",
+      "number": "0",
+      "title": "What you end up with",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Component",
+                  "Version",
+                  "Notes"
+                ],
+                [
+                  "Kubernetes",
+                  "v1.29.2 (kind node image `kindest/node@sha256:51a1434a…`)",
+                  "1 control-plane node"
+                ],
+                [
+                  "Istio",
+                  "1.30.3 (base / istiod / gateway)",
+                  "service mesh + ingress"
+                ],
+                [
+                  "Canvas",
+                  "**canvas-oda 1.2.6**",
+                  "umbrella Helm chart"
+                ],
+                [
+                  "Component Registry",
+                  "0.1.0",
+                  "**new in 1.2.6**, runs as `canvas-compreg`"
+                ],
+                [
+                  "CRD spec version",
+                  "v1 (`apiType`: `openapi`, `mcp`, `a2a`)",
+                  "`a2a` is new in 1.2.6"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Steady state after install: **13 Running, 3 Completed, 1 `CreateContainerConfigError`** (expected)."
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prerequisites",
+      "number": "1",
+      "title": "Prerequisites",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Verify each tool is on `PATH`:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "podman --version        # 5.7.1 (or newer)\nkind version            # v0.22.0 (or newer)\nkubectl version --client\nhelm version --short    # v3.15.x or newer\ngit --version"
+            },
+            {
+              "type": "p",
+              "text": "You also need **8 GB of memory for the Podman VM**. Check `%USERPROFILE%\\.wslconfig` contains:"
+            },
+            {
+              "type": "code",
+              "lang": "ini",
+              "text": "[wsl2]\nmemory=8GB\nprocessors=8"
+            },
+            {
+              "type": "p",
+              "text": "> [!why] `podman machine list` reports a stale `2GiB` for the VM. It is wrong — the VM takes the value from > `.wslconfig`. Trust `free -m` inside the machine, not Podman's metadata. With less than ~7 GB the Canvas > pods get evicted under load."
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "start-the-podman-machine-and-the-kind-cluster",
+      "number": "2",
+      "title": "Start the Podman machine and the Kind cluster",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "podman machine start\n$env:KIND_EXPERIMENTAL_PROVIDER = \"podman\"\nkind create cluster --name kind --config configs/kind-config.yaml\nkubectl wait --for=condition=Ready node/kind-control-plane --timeout=180s\nkubectl get nodes"
+            },
+            {
+              "type": "p",
+              "text": "Expected:"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "NAME                 STATUS   ROLES           AGE   VERSION\nkind-control-plane   Ready    control-plane   1m    v1.29.2"
+            },
+            {
+              "type": "p",
+              "text": "> [!warn] **`podman machine start` does NOT start the Kind node.** It starts the WSL distros and the Podman > engine; the `kind-control-plane` container stays `Exited` after a reboot. Always follow with > `podman start kind-control-plane` (if the cluster already exists) and poll `kubectl get nodes` until `Ready`. > `kind get clusters` will print `kind` even when the node is down — it is not a health check."
+            },
+            {
+              "type": "p",
+              "text": "> [!note] `KIND_EXPERIMENTAL_PROVIDER=podman` is per-shell. Without it, `kind`/`kubectl` fail with > `Cannot connect to Podman`. The banner `using podman due to KIND_EXPERIMENTAL_PROVIDER` on stderr is **not** > an error."
+            },
+            {
+              "type": "p",
+              "text": "`configs/kind-config.yaml` maps host ports 80/443 — keep it, it is part of the workspace repo."
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "add-the-helm-repositories",
+      "number": "3",
+      "title": "Add the Helm repositories",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm repo add istio https://blob.istio.io/istio-release/charts\nhelm repo add jetstack https://charts.jetstack.io\nhelm repo add bitnami https://charts.bitnami.com/bitnami\nhelm repo add oda-canvas https://tmforum-oda.github.io/oda-canvas\nhelm repo update"
+            },
+            {
+              "type": "p",
+              "text": "> [!warn] The **old** Istio chart repo `https://istio-release.storage.googleapis.com/charts` now returns > **403 Forbidden** — it has been retired. Use `https://blob.istio.io/istio-release/charts` (this is what the > 1.2.6 `installation/README.md` documents). If you copy an older guide, `istio/base` will fail to resolve."
+            },
+            {
+              "type": "p",
+              "text": "> [!note] Helm's repo cache lives under `%TEMP%\\<session>\\helm\\repository` in this environment and is > **per session**. A fresh terminal must run `helm repo update` before `helm search` returns anything."
+            },
+            {
+              "type": "p",
+              "text": "Confirm the chart is visible:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm search repo oda-canvas/canvas-oda"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "oda-canvas/canvas-oda   1.2.6   v1   A Helm of helm to orchestrate the ODA installation"
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "install-istio-1-30-3",
+      "number": "4",
+      "title": "Install Istio 1.30.3",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl create namespace istio-system\nkubectl create namespace istio-ingress\nkubectl label namespace istio-ingress istio-injection=enabled\n\nhelm install istio-base istio/base -n istio-system --version 1.30.3\nhelm install istiod istio/istiod -n istio-system --version 1.30.3 --wait"
+            },
+            {
+              "type": "p",
+              "text": "`istio-base` installs the CRDs and has **no pods** — that is normal. `istiod` should come up `1/1 Running`."
+            },
+            {
+              "type": "p",
+              "text": "Now the ingress gateway:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm install istio-ingress istio/gateway -n istio-ingress --version 1.30.3 `\n    --set labels.app=istio-ingress `\n    --set labels.istio=ingressgateway `\n    --timeout 5m"
+            },
+            {
+              "type": "p",
+              "text": "Verify:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl get pods -n istio-ingress\nkubectl get svc -n istio-ingress"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "NAME                              READY   STATUS    RESTARTS   AGE\nistio-ingress-57f4d58466-6p26z    1/1     Running   0          30s\n\nNAME            TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)\nistio-ingress   LoadBalancer   10.96.79.36    <pending>     15021:31616/TCP,80:31034/TCP,443:31869/TCP"
+            },
+            {
+              "type": "p",
+              "text": "> [!warn] **Never use `--wait` on `istio/gateway` on kind.** The readiness gate includes the Service > `ExternalIP`, which kind never assigns. `--wait` waits the full timeout (we measured 10m10s) and then marks > the release **`failed`** — even though the pod is `1/1 Running` and healthy the whole time. Drop `--wait` > and verify the pod yourself. If you already hit this, `helm uninstall istio-ingress -n istio-ingress` and > reinstall without `--wait`."
+            },
+            {
+              "type": "p",
+              "text": "> [!check] `EXTERNAL-IP <pending>` on `LoadBalancer` is **expected** on kind and is **not** a failure. Kind > has no cloud load balancer. You reach everything through `kubectl port-forward`."
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "install-the-oda-canvas-1-2-6",
+      "number": "5",
+      "title": "Install the ODA Canvas 1.2.6",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm install canvas oda-canvas/canvas-oda -n canvas --create-namespace `\n    --version 1.2.6 `\n    --set preqrequisitechecks.istio=false `\n    --set=canvas-vault.enabled=false `\n    --set=secretsmanagement-operator.enabled=false `\n    --timeout 15m"
+            },
+            {
+              "type": "p",
+              "text": "What each flag does and why:"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Flag",
+                  "Reason"
+                ],
+                [
+                  "`--version 1.2.6`",
+                  "**Pin the version.** Without it, `--devel` or a bare install resolves to a pre-release (`1.2.6-rc*`) or a later chart."
+                ],
+                [
+                  "`preqrequisitechecks.istio=false`",
+                  "The 1.2.6 pre-install job (`prehook.yaml`) `exit 1`s on an `istio-ingress` of type `LoadBalancer` with no external IP. On kind that is always the case, so the check is skipped — this is the upstream-documented local path."
+                ],
+                [
+                  "`canvas-vault.enabled=false`",
+                  "Vault is not needed locally, and its post-install hook complicates the install."
+                ],
+                [
+                  "`secretsmanagement-operator.enabled=false`",
+                  "The operator needs Vault. Left enabled it fails to start."
+                ],
+                [
+                  "no `--wait`",
+                  "Canvas post-install hooks create TLS certificates and initialise Vault. `--wait` blocks until Deployments are Ready *before* the hooks run → deadlock. **Do not add `--wait`.**"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "> [!why] The `preqrequisitechecks.istio=false` route is preferred over mutating the `istio-ingress` Service to > `ClusterIP`. Both pass the check; skipping the check leaves the platform's own state untouched and is what the > chart author documents for kind."
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verify-the-installation",
+      "number": "6",
+      "title": "Verify the installation",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "helm list -n canvas\nkubectl get pods -n canvas"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "NAME    NAMESPACE   REVISION   STATUS     CHART            APP VERSION\ncanvas  canvas      1          deployed   canvas-oda-1.2.6 v1"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "NAME                                                READY   STATUS\napi-operator-istio-…                                1/1     Running\ncanvas-compreg-…                                    1/1     Running     <- new in 1.2.6\ncanvas-depapi-op-…                                  1/1     Running\ncanvas-info-service-…                               1/1     Running\ncanvas-keycloak-0                                   1/1     Running\ncanvas-pdb-management-operator-…  (x2)              1/1     Running\ncanvas-postgresql-0                                 1/1     Running\ncanvas-resource-inventory-…                         1/1     Running\ncanvas-smanop-…                                     0/1     CreateContainerConfigError\ncanvas-svcinv-mongodb-…                             1/1     Running\ncompcrdwebhook-…                                    1/1     Running\ncomponent-operator-…                                1/1     Running\nidentityconfig-operator-keycloak-…                  2/2     Running\n… (plus 3 Completed hook/job pods)"
+            },
+            {
+              "type": "p",
+              "text": "> [!check] **One unhealthy pod is expected:** `canvas-smanop` in `CreateContainerConfigError`. It is the > secrets-management operator, which needs the Vault we disabled. It is idle and blocks nothing. Do not chase it."
+            },
+            {
+              "type": "p",
+              "text": "Confirm the CRD schema (this is the 1.2.6 schema — note `a2a`):"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl get crd components.oda.tmforum.org -o jsonpath='{.spec.versions[?(@.name==\"v1\")].schema.openAPIV3Schema.properties.spec.properties.coreFunction.properties.exposedAPIs.items.properties.apiType.enum}'"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "[\"openapi\",\"mcp\",\"a2a\"]"
+            },
+            {
+              "type": "p",
+              "text": "Confirm the namespaces:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kubectl get namespaces"
+            },
+            {
+              "type": "p",
+              "text": "Expect `canvas` (the platform) and `components` (where business components go)."
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "connect-to-the-canvas",
+      "number": "7",
+      "title": "Connect to the Canvas",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Everything is `ClusterIP`/`LoadBalancer<pending>` and reached through port-forward. Run each in its own terminal:"
+            },
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "What",
+                  "Command",
+                  "URL"
+                ],
+                [
+                  "Keycloak admin console",
+                  "`kubectl port-forward svc/canvas-keycloak 8080:8083 -n canvas`",
+                  "<http://localhost:8080/auth/>"
+                ],
+                [
+                  "PostgreSQL (auth DB)",
+                  "`kubectl port-forward svc/canvas-postgresql 5432:5432 -n canvas`",
+                  "DBeaver, user `postgres`"
+                ],
+                [
+                  "Resource Inventory (TMF639)",
+                  "`kubectl port-forward svc/resource-inventory 8082:80 -n canvas`",
+                  "<http://localhost:8082>"
+                ],
+                [
+                  "Service Inventory MongoDB",
+                  "`kubectl port-forward svc/canvas-svcinv-mongodb 27017:27017 -n canvas`",
+                  "MongoDB Compass"
+                ],
+                [
+                  "Component Registry",
+                  "`kubectl port-forward svc/canvas-compreg 8083:80 -n canvas`",
+                  "<http://localhost:8083>"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Verify the inventory serves TMF639 v5 (returns `[]` because no component is deployed yet — correct):"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "(Invoke-WebRequest http://localhost:8082/tmf-api/resourceInventoryManagement/v5/resource -UseBasicParsing).Content"
+            },
+            {
+              "type": "code",
+              "lang": "text",
+              "text": "[]"
+            },
+            {
+              "type": "p",
+              "text": "Decode the Keycloak admin password (user is `admin`):"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-keycloak -o jsonpath=\"{.data.admin-password}\")))"
+            },
+            {
+              "type": "p",
+              "text": "> [!note] The Resource Inventory API is **TMF639** and is a read-through projection over the Kubernetes API — > it lists `Component` and `ExposedAPI` objects and returns `[]` when none exist. It does **not** use the > MongoDB instance; that belongs to the canvas-info-service (TMF638 Service Inventory), a different API."
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recovering-after-a-reboot",
+      "number": "8",
+      "title": "Recovering after a reboot",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "The cluster data lives on the Podman VM disk and survives restarts. You only need to bring the node back:"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "podman machine start\npodman start kind-control-plane\nkubectl get nodes         # poll until Ready (~60 s; Keycloak is slowest)"
+            },
+            {
+              "type": "p",
+              "text": "> [!warn] Do **not** re-run `helm install` after a restart. The release already exists; a second install fails. > Pods churn briefly (2–5 restarts) while the cluster settles; they return to `1/1` within about a minute."
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "number": "9",
+      "title": "Troubleshooting",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "table",
+              "rows": [
+                [
+                  "Symptom",
+                  "Cause",
+                  "Fix"
+                ],
+                [
+                  "`istio-ingress` helm release `failed`, pod healthy",
+                  "`--wait` on the gateway",
+                  "`helm uninstall istio-ingress -n istio-ingress`; reinstall with `--timeout 5m` and **no** `--wait`"
+                ],
+                [
+                  "`istio/base` \"chart not found\"",
+                  "Old Istio repo URL (403)",
+                  "`helm repo remove istio`; add `https://blob.istio.io/istio-release/charts`"
+                ],
+                [
+                  "`helm search` returns nothing",
+                  "Per-session repo cache",
+                  "`helm repo update`"
+                ],
+                [
+                  "Canvas install `BackoffLimitExceeded` in a pre-install job",
+                  "`istio-ingress` had no IP and the check was not skipped",
+                  "add `--set preqrequisitechecks.istio=false`"
+                ],
+                [
+                  "Canvas release `failed`, install hangs",
+                  "`--wait` was used",
+                  "delete the release secret (`kubectl delete secret -n canvas -l owner=helm,name=canvas`), then reinstall without `--wait`"
+                ],
+                [
+                  "`password authentication failed for user \"bn_keycloak\"` on reinstall",
+                  "Old PVC reused",
+                  "delete the release and `data-canvas-postgresql-0`, reinstall"
+                ],
+                [
+                  "`kubectl` connection refused on `127.0.0.1:53680`",
+                  "Kind node not running",
+                  "`podman start kind-control-plane`"
+                ],
+                [
+                  "`kind get clusters` fails \"Cannot connect to Podman\"",
+                  "Provider not set",
+                  "`$env:KIND_EXPERIMENTAL_PROVIDER=\"podman\"`"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resetting-to-a-clean-canvas",
+      "number": "10",
+      "title": "Resetting to a clean Canvas",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "p",
+              "text": "To go back to a blank slate (for example before reinstalling):"
+            },
+            {
+              "type": "code",
+              "lang": "powershell",
+              "text": "kind delete cluster --name kind\npodman volume prune -f\npodman system prune -af\n$env:KIND_EXPERIMENTAL_PROVIDER=\"podman\"\nkind create cluster --name kind --config configs/kind-config.yaml"
+            },
+            {
+              "type": "p",
+              "text": "> [!warn] `kind delete cluster` removes the node and its data volume. Anything running inside the Canvas is > lost. Snapshots of a previous cluster (objects, CRDs, release manifests) can be taken first with > `kubectl get all,cm,secret,pvc -A -o yaml` and `kubectl get crd -o yaml`, but **rendered secrets in those > dumps are real credentials** — never commit them to a public repo."
+            },
+            {
+              "type": "p",
+              "text": "---"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "appendix-upstream-references",
+      "number": null,
+      "title": "Appendix: upstream references",
+      "subsections": [
+        {
+          "heading": null,
+          "blocks": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Installation README (1.2.6): `oda-canvas/installation/README.md` — generic flow and the kind-specific"
+              ]
+            },
+            {
+              "type": "p",
+              "text": "\"Local clusters (kind)\" section that documents `preqrequisitechecks.istio=false`."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "One-script demo: `oda-canvas/installation/local-demo-canvas.md` — builds a demo Canvas with the Portal on"
+              ]
+            },
+            {
+              "type": "p",
+              "text": "`localhost:8090` (tested upstream with kind 0.29 / K8s 1.33 / 1.2.6-rc9). Useful to compare, not the procedure this manual follows."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Agentic install: `oda-canvas/skills/canvas-ops-tutorial/` — an agent-driven tutorial whose option 2 is"
+              ]
+            },
+            {
+              "type": "p",
+              "text": "\"Install ODA Canvas\". See the release diff for where its local-cluster advice differs from the verified behaviour above."
+            },
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Design docs: <https://tmforum-oda.github.io/oda-ca-docs/>"
+              ]
+            },
+            {
+              "type": "p",
+              "text": "If you change `architecture.json`, keep `resinv` → `etcd` and do not re-add `resinv` → `mongo` (see AGENTS.md)."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
