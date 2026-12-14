@@ -43,8 +43,9 @@ upstream, so SOM's resource-activation step stays stubbed.
       from the `tmforum-apis` repos; Istio gateway + API-key verification; deploy to `components`; verify via
       gateway port-forward (catalog query → POST serviceOrder) and the UC003 BDD feature; update runbook +
       AGENTS.md.
-- [ ] **M3 — Service Catalog component (TMFC006 / TMF633)**: split out of the mock (or build fresh) so SOM's
+- [x] **M3 — Service Catalog component (TMFC006 / TMF633)**: split out of the mock (or build fresh) so SOM's
       catalog dependency is a real component, not a co-located path.
+      **Done 2026-12-14** — see "M1 — Service Catalog component" below and `notes/M1-outcome.md`.
 - [ ] **M4 — MCP**: FastMCP wrapper over TMF641/633 (pattern: `source/tmf-services/MCP_Resource_Inventory`),
       declare `apiType: mcp`; then the gateway decision — Istio-with-caveats vs Kong/APISIX (a Kong switch is
       also the fork-trigger for the Canvas itself).
@@ -67,10 +68,34 @@ upstream, so SOM's resource-activation step stays stubbed.
   Kubernetes API (etcd behind it). See AGENTS.md.
 - **2026-11-18** — SOM mock not deployed as a live component (verified); its YAML existed only in-cluster.
 
-## M0.5-b � fresh Canvas 1.2.6 on this machine (2026-12-13) � DONE
+## M0.5-b — fresh Canvas 1.2.6 on this machine (2026-12-13) — DONE
 1.2.5 environment torn down (kind delete + podman prune, 3.5 GB reclaimed; snapshots kept in notes/upgrade/).
 Rebuilt fresh, following the checked-out repo. Verified: **13 Running / 3 Completed / 1 expected error**,
 CRD apiType = openapi, mcp, **a2a**, Component Registry running, resource-inventory v5 -> 200 [].
 Full procedure: notes/upgrade/M0.5-install-1.2.6.md
 New learnings vs 1.2.5: istio repo URL changed (old one 403s), --wait on istio/gateway fails on kind,
 preqrequisitechecks.istio=false replaces the ClusterIP workaround.
+
+## M1 — Service Catalog component TMFC006 / TMF633 — DONE (2026-12-14)
+Deployed to `components`, `DEPLOYMENT_STATUS: Complete`, and verified through istio-ingress:
+list, get-by-id with `reliesOn` intact, POST 201, data persists across an API pod restart.
+See `notes/M1-outcome.md` and `notes/M1-design.md`; code in `components/service-catalog/`.
+Four issues solved along the way: empty API URL on kind (publicHostname + operator restart), the
+operator caching apiStatus, the gateway not rewriting the path, and `helm upgrade` regenerating the
+Postgres password.
+
+## NEXT SESSION (agreed 2026-12-14, in this order)
+1. **Update `notes/runbook-1.2.6.md`** with the Service Catalog component commands: deploy, verify,
+   debug (the four issues above), the TMF collection URL caveat (`…/v4` alone is a legitimate 404),
+   and accessing the component's own Postgres (port-forward 15432 + Secret password).
+2. **Update the architecture diagram** (`notes/extracted/architecture.json`): `components` namespace
+   containing the Service Catalog and its own Postgres, plus gateway -> VirtualService -> Service.
+   Run `python tools/check_architecture.py` afterwards, then rebuild the Pages JSON.
+3. **M2 — Service Order TMFC007 / TMF641:** declare a `DependentAPI` on TMF633, implement
+   `POST /serviceOrder`, prove SOM resolves `CFS_Fiber_Broadband -> RFS_FTTH_Access`.
+
+## Open items
+- `notes/M1-design.md` still describes the in-memory option; the implementation uses Postgres.
+- Consider mirroring the component gotchas into `AGENTS.md`.
+- The archived 1.2.5 manual (`notes/runbook.md`) stays unchanged.
+
