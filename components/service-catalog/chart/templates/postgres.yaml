@@ -1,0 +1,95 @@
+# The component's own database.
+#
+# Canvas databases are off limits (see runbook: a component must bring its own
+# storage). This is a single-replica Postgres sized for a laptop, on a PVC so the
+# catalog survives pod restarts - which is the whole reason we chose Postgres
+# over the in-memory store.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ .Release.Name }}-{{ .Values.component.name }}-db
+  labels:
+    oda.tmforum.org/componentName: {{ .Release.Name }}-{{ .Values.component.name }}
+type: Opaque
+stringData:
+  username: {{ .Values.postgres.user | quote }}
+  # Stable across upgrades: a random value is generated once and then adopted for
+  # the life of the release. Without this, `helm upgrade` regenerates it while the
+  # PVC keeps the old one, and authentication fails.
+  password: {{ include "service-catalog.dbPassword" . | quote }}
+  database: {{ .Values.postgres.database | quote }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Release.Name }}-{{ .Values.component.name }}-db-data
+  labels:
+    oda.tmforum.org/componentName: {{ .Release.Name }}-{{ .Values.component.name }}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: {{ .Values.postgres.storage }}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-{{ .Values.component.name }}-db
+  labels:
+    oda.tmforum.org/componentName: {{ .Release.Name }}-{{ .Values.component.name }}
+    app: {{ .Release.Name }}-{{ .Values.component.name }}-db
+spec:
+  serviceName: {{ .Release.Name }}-{{ .Values.component.name }}-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-{{ .Values.component.name }}-db
+  template:
+    metadata:
+      labels:
+        oda.tmforum.org/componentName: {{ .Release.Name }}-{{ .Values.component.name }}
+        app: {{ .Release.Name }}-{{ .Values.component.name }}-db
+    spec:
+      containers:
+        - name: postgres
+          image: "{{ .Values.postgres.image }}:{{ .Values.postgres.tag }}"
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              valueFrom: { secretKeyRef: { name: {{ .Release.Name }}-{{ .Values.component.name }}-db, key: username } }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Release.Name }}-{{ .Values.component.name }}-db, key: password } }
+            - name: POSTGRES_DB
+              valueFrom: { secretKeyRef: { name: {{ .Release.Name }}-{{ .Values.component.name }}-db, key: database } }
+            # Keep the data directory on the PVC, not in the image layer.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", {{ .Values.postgres.user | quote }}]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 512Mi }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Release.Name }}-{{ .Values.component.name }}-db-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-{{ .Values.component.name }}-db
+  labels:
+    oda.tmforum.org/componentName: {{ .Release.Name }}-{{ .Values.component.name }}
+spec:
+  selector:
+    app: {{ .Release.Name }}-{{ .Values.component.name }}-db
+  ports:
+    - port: 5432
+      targetPort: 5432

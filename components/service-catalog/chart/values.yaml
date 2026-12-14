@@ -1,0 +1,70 @@
+# ODA Component chart values.
+# `component.*` feeds the Component CR (the ODA declaration); `image`/`postgres`
+# feed the workloads in this chart. Nothing here is specific to a release name -
+# templates use {{ .Release.Name }}.
+
+component:
+  # ODA component specification id and name (TM Forum component map)
+  id: TMFC006
+  name: servicecatalogmanagement
+  functionalBlock: Production
+  version: "0.1.0"
+  publicationDate: "2026-12-14T00:00:00.000Z"
+  description: >-
+    Service Catalog Management: manages CFS/RFS service specifications and their
+    relationships. Implements TMF633 Service Catalog Management v4.
+  maintainers:
+    - name: vinaykhare
+  owners:
+    - name: vinaykhare
+
+api:
+  # TMF633 v4 OAS, used by the Canvas API operator to build the ExposedAPI.
+  specification: "https://raw.githubusercontent.com/tmforum-apis/TMF633_ServiceCatalog/main/TMF633-ServiceCatalog-v4.0.0.swagger.json"
+  tmfApiId: TMF633
+  # x-istio namespace path component
+  pathSegment: serviceCatalogManagement
+  # Gateway policies. Kept off for the first deployment: OAS validation on a
+  # partial implementation would reject calls the app legitimately serves.
+  apipolicy:
+    apiKeyVerification:
+      enabled: false
+      location: header
+    rateLimit:
+      enabled: false
+      identifier: IP
+      limit: "6"
+      interval: pm
+    quota:
+      identifier: ""
+      limit: ""
+    OASValidation:
+      requestEnabled: false
+      responseEnabled: false
+      allowUnspecifiedHeaders: false
+      allowUnspecifiedQueryParams: false
+      allowUnspecifiedCookies: false
+    CORS:
+      enabled: false
+      allowCredentials: false
+      allowOrigins: "https://allowed-origin.com"
+      handlePreflightRequests:
+        enabled: false
+        allowHeaders: "Accept, X-Requested-With, Content-Type, Access-Control-Request-Method, Access-Control-Request-Headers"
+        allowMethods: "GET, POST"
+        maxAge: 36000
+    template: ""
+
+image:
+  repository: tmf633-service-catalog
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+postgres:
+  image: postgres
+  tag: "16-alpine"
+  user: svccat
+  database: servicecatalog
+  # DEVELOPMENT ONLY. A component that needs real secrecy should take the
+  # password from a Kubernetes Secret; this chart generates one at install.
+  storage: 1Gi
