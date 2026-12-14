@@ -1,0 +1,9 @@
+# Serve the site exactly as committed.
+#
+# Without this file GitHub Pages runs Jekyll over the repository. The repo carries
+# lots of files Jekyll must not interpret - Helm templates ({{ .Values.x }}), GitHub
+# Actions workflow syntax in vendored directories, Markdown that is data - and a
+# Jekyll failure leaves the previous build live, so new commits silently never appear.
+#
+# The site is plain HTML + committed JSON (notes/oda-notes.html fetches
+# notes/extracted/*.json). Nothing here needs a static-site generator.
