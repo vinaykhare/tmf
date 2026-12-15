@@ -61,19 +61,23 @@ Deliberately tiny, and matched to the mock's fibre-broadband story so M2 has som
 Seeded through the **TMF633 API itself** (POST `/serviceSpecification` in the install Job), not by writing
 to a database — so the seeded data is guaranteed consistent with the implementation.
 
-## 4. Storage decision — deliberate and reversible
+## 4. Storage decision — final: own Postgres
 
 The mock was stateless. Our catalog needs to remember specs, so it needs storage. Three options:
 
 | Option | Effort | Fidelity | Chosen |
 |---|---|---|---|
-| In-memory + seed Job | lowest | resets on pod restart | **for M1** |
-| Own MongoDB in the chart | medium | persists | later if needed |
-| PostgreSQL in the chart | medium | persists, extra pod | not now |
+| In-memory + seed Job | lowest | resets on pod restart | rejected |
+| Own MongoDB in the chart | medium | persists | rejected |
+| PostgreSQL in the chart | medium | persists, extra pod | **yes** |
 
-Decision: **stateless in-memory for M1**, because the point of M1 is the Canvas plumbing. Persistence is a
-one-line change later (swap the store) and does not affect the Component CR. It also keeps the "components
-must bring their own storage" rule untested-but-respected: we simply have none.
+Decision: **the component owns a PostgreSQL StatefulSet + PVC in its own chart** (`postgres.yaml`,
+database `servicecatalog`, user `svccat`). Persistence is proven: the seed data survives pod restarts and a
+full cluster restart (the PVC lives on the Kind node disk). This also exercises the "components bring
+their own storage" rule for real — the component never touches `canvas-postgresql` or the Canvas MongoDB.
+
+> [!note] A chart `lookup()` keeps the DB password stable across `helm upgrade` (it reuses the existing
+> Secret value — see `_helpers.tpl`). Details and the failure mode without it are in `M1-outcome.md` #4.
 
 ## 5. The application
 

@@ -83,7 +83,7 @@
                   "Component operator",
                   "`Component`",
                   "Decomposes into `ExposedAPI`, `DependentAPI`, `IdentityConfig`, `SecretsManagement`",
-                  "The ODA Component model â€” the contract a vendor ships"
+                  "The ODA Component model — the contract a vendor ships"
                 ],
                 [
                   "API operator (Istio)",
@@ -105,7 +105,7 @@
                 ],
                 [
                   "Resource inventory",
-                  "â€”",
+                  "—",
                   "Stores components and APIs; serves `resource-inventory`",
                   "TMF639 Resource Inventory API"
                 ],
@@ -136,11 +136,11 @@
               "type": "list",
               "ordered": true,
               "items": [
-                "**Deploy a component** â€” you `kubectl apply` a `Component` into the `components` namespace. The component operator sees it and creates child resources.",
-                "**API exposure** â€” the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it.",
-                "**Identity** â€” the identity operator creates a Keycloak client so the API can be secured with OAuth2 tokens.",
-                "**Inspect inventory** â€” the resource inventory API records what is running; you query it on `localhost:8082` via port-forward.",
-                "**Reach a database** â€” PostgreSQL (auth data) and MongoDB (service inventory) are internal-only; port-forward tunnels them to DBeaver and Compass."
+                "**Deploy a component** — you install a chart that creates a `Component` in the `components` namespace (in the 1.2.6 manual: the Service Catalog, TMFC006). The component operator sees it and creates child resources.",
+                "**API exposure** — the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it. On Kind it needs `publicHostname` set (see the 1.2.6 manual, step 7.2).",
+                "**Identity** — the identity operator creates a Keycloak client so the API can be secured with OAuth2 tokens.",
+                "**Inspect inventory** — the resource inventory API records what is running; you query it on `localhost:8082` via port-forward.",
+                "**Reach a database** — PostgreSQL (auth data), MongoDB (service inventory) and the component's own Postgres (e.g. the Service Catalog's, `localhost:15432`) are internal-only; port-forward tunnels them to DBeaver and Compass."
               ]
             }
           ]
@@ -181,10 +181,10 @@
               "type": "list",
               "ordered": false,
               "items": [
-                "The `resource-inventory` deployment has **no database connection at all** â€” its only environment variable is `SERVER_URL`.",
+                "The `resource-inventory` deployment has **no database connection at all** — its only environment variable is `SERVER_URL`.",
                 "Its service account has exactly two permissions: `list`/`get` on `components` and `exposedapis`. It cannot read Secrets, ConfigMaps, or any database.",
                 "The MongoDB instance (`canvas-svcinv-mongodb`) belongs to the **canvas-info-service** chart, not to the resource inventory.",
-                "Querying that MongoDB directly shows only default databases â€” no inventory data:"
+                "Querying that MongoDB directly shows only default databases — no inventory data:"
               ]
             },
             {
@@ -209,7 +209,7 @@
             {
               "type": "callout",
               "kind": "check",
-              "text": "Verify it yourself. Deploy any Component later, then re-query â€” resources appear without any database ever being written to."
+              "text": "Verify it yourself. Deploy any Component later, then re-query — resources appear without any database ever being written to."
             }
           ]
         },
@@ -218,7 +218,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "The Canvas inventory **implements TMF639 Resource Inventory Management v5** â€” the same API version the Canvas test kit uses. But it is a *platform* inventory, and it is deliberately narrow."
+              "text": "The Canvas inventory **implements TMF639 Resource Inventory Management v5** — the same API version the Canvas test kit uses. But it is a *platform* inventory, and it is deliberately narrow."
             },
             {
               "type": "table",
@@ -246,7 +246,7 @@
                 [
                   "TMF API",
                   "TMF639 v5",
-                  "Usually TMF639 too â€” same standard, different data"
+                  "Usually TMF639 too — same standard, different data"
                 ]
               ]
             },
@@ -258,7 +258,7 @@
             {
               "type": "callout",
               "kind": "note",
-              "text": "Note the second inventory in this cluster: the `info` service is `tmf638-service-inventory-api` â€” **TMF638 Service Inventory**, a different TM Forum API, meant for service instances rather than resources. Do not confuse the two."
+              "text": "Note the second inventory in this cluster: the `info` service is `tmf638-service-inventory-api` — **TMF638 Service Inventory**, a different TM Forum API, meant for service instances rather than resources. Do not confuse the two."
             }
           ]
         },
@@ -275,7 +275,7 @@
               "items": [
                 "`canvas-postgresql` holds **Keycloak's** authentication data only.",
                 "`canvas-svcinv-mongodb` exists for the info service.",
-                "When you deploy a component, everything it owns â€” its Deployment, Service, PVCs and databases â€” lives in the `components` namespace under its own names."
+                "When you deploy a component, everything it owns — its Deployment, Service, PVCs and databases — lives in the `components` namespace under its own names. The Service Catalog (TMFC006) is the live example: its own Postgres StatefulSet and PVC, reached on `localhost:15432`, database `servicecatalog`."
               ]
             },
             {
@@ -399,7 +399,11 @@
             },
             {
               "type": "p",
-              "text": "Once a component exists, `GET /resource` returns entries."
+              "text": "Once a component exists, `GET /resource` returns entries (the Service Catalog shows up as one `ODAComponent` resource plus an `API` resource per exposed API). If it is ever empty again, check that `Component` CR exists first."
+            },
+            {
+              "type": "p",
+              "text": "> [!note] A Component CR also carries a traffic-routing effect: the component operator and API operator expand it > into the child objects (ExposedAPI, VirtualService) that appear in the inventory and in Istio. A missing Component > means none of that exists."
             }
           ]
         },

@@ -30,11 +30,11 @@ Each operator watches a different custom resource and configures a different pla
 
 | Operator | Watches | Configures | TMF relevance |
 | --- | --- | --- | --- |
-| Component operator | `Component` | Decomposes into `ExposedAPI`, `DependentAPI`, `IdentityConfig`, `SecretsManagement` | The ODA Component model â€” the contract a vendor ships |
+| Component operator | `Component` | Decomposes into `ExposedAPI`, `DependentAPI`, `IdentityConfig`, `SecretsManagement` | The ODA Component model — the contract a vendor ships |
 | API operator (Istio) | `ExposedAPI` | Istio `VirtualService` routes on `component-gateway` | TMF Open API exposure (e.g. TMF620, TMF641) |
 | Identity config operator | `IdentityConfig` | Keycloak clients, roles and scopes in realm `odari` | Standardised security for APIs |
 | Dependent API operator | `DependentAPI` | Registers dependencies in the resource inventory | API discovery between components |
-| Resource inventory | â€” | Stores components and APIs; serves `resource-inventory` | TMF639 Resource Inventory API |
+| Resource inventory | — | Stores components and APIs; serves `resource-inventory` | TMF639 Resource Inventory API |
 | Credentials / secrets operators | `SecretsManagement` | Vault-backed secrets (disabled here) | Credential handling |
 | PDB management operator | Deployments | Pod Disruption Budgets | Resilience, not TMF-specific |
 
@@ -42,11 +42,11 @@ Each operator watches a different custom resource and configures a different pla
 
 The numbered paths in the diagram correspond to what you will do in this runbook:
 
-1. **Deploy a component** â€” you `kubectl apply` a `Component` into the `components` namespace. The component operator sees it and creates child resources.
-2. **API exposure** â€” the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it.
-3. **Identity** â€” the identity operator creates a Keycloak client so the API can be secured with OAuth2 tokens.
-4. **Inspect inventory** â€” the resource inventory API records what is running; you query it on `localhost:8082` via port-forward.
-5. **Reach a database** â€” PostgreSQL (auth data) and MongoDB (service inventory) are internal-only; port-forward tunnels them to DBeaver and Compass.
+1. **Deploy a component** — you install a chart that creates a `Component` in the `components` namespace (in the 1.2.6 manual: the Service Catalog, TMFC006). The component operator sees it and creates child resources.
+2. **API exposure** — the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it. On Kind it needs `publicHostname` set (see the 1.2.6 manual, step 7.2).
+3. **Identity** — the identity operator creates a Keycloak client so the API can be secured with OAuth2 tokens.
+4. **Inspect inventory** — the resource inventory API records what is running; you query it on `localhost:8082` via port-forward.
+5. **Reach a database** — PostgreSQL (auth data), MongoDB (service inventory) and the component's own Postgres (e.g. the Service Catalog's, `localhost:15432`) are internal-only; port-forward tunnels them to DBeaver and Compass.
 
 ### Why nothing has an external IP
 
@@ -59,10 +59,10 @@ Three things confuse almost everyone the first time. Each answer below was verif
 
 **No.** This is the most common misconception, and the naming invites it.
 
-- The `resource-inventory` deployment has **no database connection at all** â€” its only environment variable is `SERVER_URL`.
+- The `resource-inventory` deployment has **no database connection at all** — its only environment variable is `SERVER_URL`.
 - Its service account has exactly two permissions: `list`/`get` on `components` and `exposedapis`. It cannot read Secrets, ConfigMaps, or any database.
 - The MongoDB instance (`canvas-svcinv-mongodb`) belongs to the **canvas-info-service** chart, not to the resource inventory.
-- Querying that MongoDB directly shows only default databases â€” no inventory data:
+- Querying that MongoDB directly shows only default databases — no inventory data:
 
 ```powershell
 kubectl exec -n canvas deploy/canvas-svcinv-mongodb -- mongosh --quiet --eval "db.adminCommand({listDatabases:1}).databases.forEach(d=>print(d.name))"
@@ -78,22 +78,22 @@ So what is it? The resource inventory is a **read-through projection over the Ku
 
 [!why] This design is deliberate. If the inventory copied state into MongoDB, the two would drift the moment a Component was deleted or a pod crashed mid-write. Reading from the API server means the inventory can never be stale. It also explains why `GET /resource` returns an empty list: with no `Component` deployed, there is genuinely nothing to project.
 
-[!check] Verify it yourself. Deploy any Component later, then re-query â€” resources appear without any database ever being written to.
+[!check] Verify it yourself. Deploy any Component later, then re-query — resources appear without any database ever being written to.
 
 ### Is this inventory TMF639-compliant, and does my component still need its own?
 
-The Canvas inventory **implements TMF639 Resource Inventory Management v5** â€” the same API version the Canvas test kit uses. But it is a *platform* inventory, and it is deliberately narrow.
+The Canvas inventory **implements TMF639 Resource Inventory Management v5** — the same API version the Canvas test kit uses. But it is a *platform* inventory, and it is deliberately narrow.
 
 | | Canvas inventory | Your component's inventory |
 | --- | --- | --- |
 | Scope | Which components and APIs are deployed on this Canvas | The actual network and service resources your domain manages |
 | Backed by | Live Kubernetes API reads | Your own database |
 | Answers | "What is running here?" | "Which ports, circuits, CFS/RFS instances exist?" |
-| TMF API | TMF639 v5 | Usually TMF639 too â€” same standard, different data |
+| TMF API | TMF639 v5 | Usually TMF639 too — same standard, different data |
 
 [!why] Both implement the same TMF standard; they just hold different things. TM Forum's intent is that an operator can query the Canvas to learn what is installed, and query each component for the detailed resources it owns. The standard is the common language, not a shared database.
 
-[!note] Note the second inventory in this cluster: the `info` service is `tmf638-service-inventory-api` â€” **TMF638 Service Inventory**, a different TM Forum API, meant for service instances rather than resources. Do not confuse the two.
+[!note] Note the second inventory in this cluster: the `info` service is `tmf638-service-inventory-api` — **TMF638 Service Inventory**, a different TM Forum API, meant for service instances rather than resources. Do not confuse the two.
 
 ### Will future components change these databases, or bring their own?
 
@@ -101,7 +101,7 @@ The Canvas inventory **implements TMF639 Resource Inventory Management v5** â�
 
 - `canvas-postgresql` holds **Keycloak's** authentication data only.
 - `canvas-svcinv-mongodb` exists for the info service.
-- When you deploy a component, everything it owns â€” its Deployment, Service, PVCs and databases â€” lives in the `components` namespace under its own names.
+- When you deploy a component, everything it owns — its Deployment, Service, PVCs and databases — lives in the `components` namespace under its own names. The Service Catalog (TMFC006) is the live example: its own Postgres StatefulSet and PVC, reached on `localhost:15432`, database `servicecatalog`.
 
 A component that needs storage declares it in its own Helm chart or manifests. It must never write to `canvas-postgresql` or the Canvas MongoDB: those are owned by the Canvas release and will be recreated or upgraded out from under you.
 
@@ -156,7 +156,12 @@ Not a bug. The inventory projects live Kubernetes objects, and no `Component` is
 kubectl get components -A
 ```
 
-Once a component exists, `GET /resource` returns entries.
+Once a component exists, `GET /resource` returns entries (the Service Catalog shows up as one `ODAComponent` resource
+plus an `API` resource per exposed API). If it is ever empty again, check that `Component` CR exists first.
+
+> [!note] A Component CR also carries a traffic-routing effect: the component operator and API operator expand it
+> into the child objects (ExposedAPI, VirtualService) that appear in the inventory and in Istio. A missing Component
+> means none of that exists.
 
 ### Secret passwords cannot be decoded in one PowerShell line
 

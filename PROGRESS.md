@@ -84,18 +84,24 @@ Four issues solved along the way: empty API URL on kind (publicHostname + operat
 operator caching apiStatus, the gateway not rewriting the path, and `helm upgrade` regenerating the
 Postgres password.
 
-## NEXT SESSION (agreed 2026-12-14, in this order)
-1. **Update `notes/runbook-1.2.6.md`** with the Service Catalog component commands: deploy, verify,
-   debug (the four issues above), the TMF collection URL caveat (`…/v4` alone is a legitimate 404),
-   and accessing the component's own Postgres (port-forward 15432 + Secret password).
-2. **Update the architecture diagram** (`notes/extracted/architecture.json`): `components` namespace
-   containing the Service Catalog and its own Postgres, plus gateway -> VirtualService -> Service.
-   Run `python tools/check_architecture.py` afterwards, then rebuild the Pages JSON.
-3. **M2 — Service Order TMFC007 / TMF641:** declare a `DependentAPI` on TMF633, implement
+## M1-docs — manual step + architecture diagram (2026-12-15) — DONE
+1. `notes/runbook-1.2.6.md` step 7 "Deploy the Service Catalog component (TMFC006 / TMF633)":
+   image build + load into kind (fully-qualified `docker.io/library/...`), `publicHostname` +
+   operator restart, `helm install`, verify, gateway curl, component DB access. Tail renumbered
+   8–14; "What you end up with", flows, connect table and troubleshooting updated with the
+   component facts. Mojibake (— …) repaired in both runbook files; `runbook-common.md` mirrored.
+2. `notes/extracted/architecture.json`: new `compdb` node; `component` node describes the
+   deployed Service Catalog; edges updated; all flows updated. `check_architecture.py` OK
+   (18 nodes, 15 edges, 4 flows); `resinv → etcd` kept.
+3. `M1-design.md` storage section corrected to the Postgres decision.
+All Pages JSONs rebuilt (`tools/build_runbook.py`) and served OK locally.
+
+## NEXT SESSION (agreed 2026-12-15)
+1. **M2 — Service Order TMFC007 / TMF641:** declare a `DependentAPI` on TMF633, implement
    `POST /serviceOrder`, prove SOM resolves `CFS_Fiber_Broadband -> RFS_FTTH_Access`.
+2. Consider mirroring the component gotchas into `AGENTS.md`.
 
 ## Open items
-- `notes/M1-design.md` still describes the in-memory option; the implementation uses Postgres.
 - Consider mirroring the component gotchas into `AGENTS.md`.
 - The archived 1.2.5 manual (`notes/runbook.md`) stays unchanged.
 
