@@ -42,17 +42,12 @@
                   "CRD spec version",
                   "v1 (`apiType`: `openapi`, `mcp`, `a2a`)",
                   "`a2a` is new in 1.2.6"
-                ],
-                [
-                  "Service Catalog (TMFC006)",
-                  "`0.1.0`",
-                  "**your first component** — TMF633, own Postgres"
                 ]
               ]
             },
             {
               "type": "p",
-              "text": "Steady state after the Canvas install: **13 Running, 3 Completed, 1 `CreateContainerConfigError`** (expected). After step 7 adds the Service Catalog: `components` has the API pod `2/2`, its DB pod `2/2`, and the Component shows `DEPLOYMENT_STATUS: Complete`."
+              "text": "Steady state after install: **13 Running, 3 Completed, 1 `CreateContainerConfigError`** (expected)."
             },
             {
               "type": "p",
@@ -362,191 +357,8 @@
       ]
     },
     {
-      "id": "deploy-the-service-catalog-component-tmfc006-tmf633",
-      "number": "7",
-      "title": "Deploy the Service Catalog component (TMFC006 / TMF633)",
-      "subsections": [
-        {
-          "heading": null,
-          "blocks": [
-            {
-              "type": "p",
-              "text": "With the Canvas running, the next step is the first business component: **Service Catalog Management** (TMF633). Its Helm chart lives in `components/service-catalog/chart` and does everything itself — the app, the schema, the sample data, and its own database."
-            }
-          ]
-        },
-        {
-          "heading": "7.1 Build the image and load it into Kind",
-          "blocks": [
-            {
-              "type": "code",
-              "lang": "powershell",
-              "text": "cd components/service-catalog/app\nbun install\npodman build -t localhost/tmf633-service-catalog:0.1.0 ."
-            },
-            {
-              "type": "p",
-              "text": "Kind has no local registry, so the image must be imported into the node."
-            },
-            {
-              "type": "p",
-              "text": "> [!warn] Import it under the **fully-qualified name** the chart asks for (`docker.io/library/...`). > A bare `tmf633-service-catalog:0.1.0` is resolved by the kubelet to `docker.io/library/...`; if the > image was imported only as `localhost/...` the pod ends in `ImagePullBackOff`. `kind load docker-image` > needs the Docker CLI, which is not installed here, so use `ctr` directly:"
-            },
-            {
-              "type": "code",
-              "lang": "powershell",
-              "text": "podman tag localhost/tmf633-service-catalog:0.1.0 docker.io/library/tmf633-service-catalog:0.1.0\npodman save -o \"$env:TEMP\\img.tar\" docker.io/library/tmf633-service-catalog:0.1.0\npodman cp \"$env:TEMP\\img.tar\" kind-control-plane:/tmp/img.tar\npodman exec kind-control-plane ctr -n k8s.io images import /tmp/img.tar\npodman exec kind-control-plane rm /tmp/img.tar"
-            }
-          ]
-        },
-        {
-          "heading": "7.2 Let the Canvas build API URLs on Kind",
-          "blocks": [
-            {
-              "type": "p",
-              "text": "The Istio API operator builds each API URL from the `istio-ingress` Service's `loadBalancer` status. Kind has no cloud provider, so that status is empty and the operator retries forever — the component shows `In-Progress-CompCon` with an empty `API_ENDPOINT`. Set a public hostname instead:"
-            },
-            {
-              "type": "code",
-              "lang": "powershell",
-              "text": "helm repo update oda-canvas\nhelm upgrade canvas oda-canvas/canvas-oda -n canvas --reuse-values --version 1.2.6 `\n  --set api-operator-istio.configmap.publicHostname=127.0.0.1"
-            },
-            {
-              "type": "p",
-              "text": "> [!warn] **Then restart the operator.** A ConfigMap value does not change the Deployment's pod template, > so the running operator keeps the old environment until it is recreated: > > ```powershell > kubectl rollout restart deploy/api-operator-istio -n canvas > kubectl rollout status  deploy/api-operator-istio -n canvas --timeout=180s > ```"
-            },
-            {
-              "type": "p",
-              "text": "> [!note] The operator **caches** `apiStatus`: `apiOperatorIstio.py` returns the existing status unless > `name`, `path`, `port` or `implementation` changes. Editing only the component version or an > annotation does not rebuild the URL. If you ever need to force a recompute, change one of those fields."
-            }
-          ]
-        },
-        {
-          "heading": "7.3 Install the component chart",
-          "blocks": [
-            {
-              "type": "code",
-              "lang": "powershell",
-              "text": "helm install service-catalog components/service-catalog/chart -n components"
-            },
-            {
-              "type": "p",
-              "text": "The chart creates the component's **own** PostgreSQL (StatefulSet + PVC + Secret), the API Deployment (with a schema-applying init container), a seed Job, and the Component CR. Nothing touches the Canvas databases."
-            }
-          ]
-        },
-        {
-          "heading": "7.4 Verify",
-          "blocks": [
-            {
-              "type": "code",
-              "lang": "powershell",
-              "text": "kubectl get pods -n components\nkubectl get components -n components\nkubectl get exposedapis -n components"
-            },
-            {
-              "type": "code",
-              "lang": "text",
-              "text": "NAME                                                            READY   STATUS\n…-servicecatalogmanagement-api-…                                2/2     Running\n…-servicecatalogmanagement-db-0                                 2/2     Running\n…-servicecatalogmanagement-seed-…                               1/2     NotReady     (sidecar; harmless)\n\nNAME                                       DEPLOYMENT_STATUS\nservice-catalog-servicecatalogmanagement   Complete\n\nNAME                                                                   API_ENDPOINT                                                                                       IMPLEMENTATION_READY\n…-servicecatalogmanagement-metrics                                     https://127.0.0.1/…/metrics                                                                        true\n…-servicecatalogmanagement-servicecatalogmanagement-v4                 https://127.0.0.1/…/tmf-api/serviceCatalogManagement/v4                                            true\n\nNAME                                            COMPLETIONS   DURATION   AGE\n…-servicecatalogmanagement-seed                 0/1           18h        18h"
-            },
-            {
-              "type": "p",
-              "text": "The `api` and `db` pods show `2/2` because the `components` namespace injects an Istio sidecar. The seed Job shows `0/1` completions and its pod `1/2`: the `istio-proxy` sidecar never exits, so the Job is never marked complete. That is cosmetic — the seed ran and the rows are in the database."
-            }
-          ]
-        },
-        {
-          "heading": "7.5 Call TMF633 through the gateway",
-          "blocks": [
-            {
-              "type": "p",
-              "text": "Forward the ingress and call the **collection** URL (the bare `…/v4` root is a legitimate 404):"
-            },
-            {
-              "type": "code",
-              "lang": "powershell",
-              "text": "kubectl port-forward -n istio-ingress svc/istio-ingress 18443:443"
-            },
-            {
-              "type": "code",
-              "lang": "powershell",
-              "text": "$U = \"https://127.0.0.1:18443/service-catalog-servicecatalogmanagement/tmf-api/serviceCatalogManagement/v4\"\ncurl.exe -sk \"$U/serviceSpecification\""
-            },
-            {
-              "type": "code",
-              "lang": "text",
-              "text": "[{\"id\":\"cfs-fibre-broadband\",\"name\":\"CFS_Fiber_Broadband\",\"version\":\"1.0\",\"lifecycleStatus\":\"active\",\n  \"serviceSpecRelationship\":[{\"id\":\"rfs-ftth-access\",\"name\":\"RFS_FTTH_Access\",\"relationshipType\":\"reliesOn\"}],\n  \"specCharacteristic\":[{\"name\":\"DownloadSpeed\",\"valueType\":\"integer\", …}]},\n {\"id\":\"rfs-ftth-access\",\"name\":\"RFS_FTTH_Access\",\"version\":\"1.0\",\"lifecycleStatus\":\"active\",\n  \"specCharacteristic\":[{\"name\":\"Port\",\"valueType\":\"string\", …}]}]"
-            },
-            {
-              "type": "p",
-              "text": "> [!note] The gateway redirects HTTP to HTTPS (`httpsRedirect: true`), so forward port **443** (as above) > or follow the redirect with `-L`. The VirtualService matches the component-prefixed path and forwards > it **unchanged** — the app is written to answer on its own `/tmf-api/...` base and on the prefixed path."
-            }
-          ]
-        },
-        {
-          "heading": "7.6 Look inside the component's database",
-          "blocks": [
-            {
-              "type": "p",
-              "text": "The component's Postgres is a separate instance from `canvas-postgresql`:"
-            },
-            {
-              "type": "code",
-              "lang": "powershell",
-              "text": "kubectl port-forward -n components svc/service-catalog-servicecatalogmanagement-db 15432:5432"
-            },
-            {
-              "type": "table",
-              "rows": [
-                [
-                  "Field",
-                  "Value"
-                ],
-                [
-                  "Host",
-                  "`127.0.0.1`"
-                ],
-                [
-                  "Port",
-                  "`15432`"
-                ],
-                [
-                  "Database",
-                  "`servicecatalog`"
-                ],
-                [
-                  "User",
-                  "`svccat`"
-                ],
-                [
-                  "Password",
-                  "`kubectl get secret -n components service-catalog-servicecatalogmanagement-db -o jsonpath=\"{.data.password}\" \\",
-                  "%{ [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($_)) }`"
-                ]
-              ]
-            },
-            {
-              "type": "p",
-              "text": "Or query it directly:"
-            },
-            {
-              "type": "code",
-              "lang": "powershell",
-              "text": "kubectl exec -n components service-catalog-servicecatalogmanagement-db-0 -c postgres -- `\n  psql -U svccat -d servicecatalog -c \"SELECT name, lifecycle_status FROM service_specification;\""
-            },
-            {
-              "type": "p",
-              "text": "> [!why] TM Forum standardises the **API**, not the database: there is no published table structure. > The schema in `components/service-catalog/app/schema.sql` is ours, with columns mirroring the TMF633 > v4 resource shapes one-for-one. Seeded data — `CFS_Fiber_Broadband → reliesOn → RFS_FTTH_Access` — > was inserted through the API by the seed Job, not by SQL."
-            },
-            {
-              "type": "p",
-              "text": "---"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "understand-what-you-are-building",
-      "number": "8",
+      "number": "7",
       "title": "Understand what you are building",
       "subsections": [
         {
@@ -678,11 +490,11 @@
               "type": "list",
               "ordered": true,
               "items": [
-                "**Deploy a component** — you install a chart that creates a `Component` in the `components` namespace (here the Service Catalog, TMFC006). The component operator sees it and creates child resources.",
-                "**API exposure** — the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it. On Kind it needs `publicHostname` set (step 7.2).",
+                "**Deploy a component** — you `kubectl apply` a `Component` into the `components` namespace. The component operator sees it and creates child resources.",
+                "**API exposure** — the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it.",
                 "**Identity** — the identity operator creates a Keycloak client so the API can be secured with OAuth2 tokens.",
                 "**Inspect inventory** — the resource inventory API records what is running; you query it on `localhost:8082` via port-forward.",
-                "**Reach a database** — PostgreSQL (auth data), MongoDB (service inventory) and the component's own Postgres are internal-only; port-forward tunnels them to DBeaver and Compass."
+                "**Reach a database** — PostgreSQL (auth data) and MongoDB (service inventory) are internal-only; port-forward tunnels them to DBeaver and Compass."
               ]
             }
           ]
@@ -700,7 +512,7 @@
     },
     {
       "id": "answering-the-hard-questions",
-      "number": "9",
+      "number": "8",
       "title": "Answering the hard questions",
       "subsections": [
         {
@@ -835,7 +647,7 @@
     },
     {
       "id": "common-questions-and-gotchas",
-      "number": "10",
+      "number": "9",
       "title": "Common questions and gotchas",
       "subsections": [
         {
@@ -932,7 +744,7 @@
           "blocks": [
             {
               "type": "p",
-              "text": "Not a bug: the inventory projects live Kubernetes objects, and if the list is empty no `Component` is deployed:"
+              "text": "Not a bug. The inventory projects live Kubernetes objects, and no `Component` is deployed yet:"
             },
             {
               "type": "code",
@@ -941,7 +753,7 @@
             },
             {
               "type": "p",
-              "text": "Before step 7 this is empty and `GET /resource` returns `[]`. After the Service Catalog is installed it lists the component and its exposed API — and if it is ever empty again, check that `Component` CR exists first."
+              "text": "Once a component exists, `GET /resource` returns entries."
             }
           ]
         },
@@ -967,7 +779,7 @@
     },
     {
       "id": "connect-to-the-canvas",
-      "number": "11",
+      "number": "10",
       "title": "Connect to the Canvas",
       "subsections": [
         {
@@ -1009,17 +821,12 @@
                   "Component Registry",
                   "`kubectl port-forward svc/canvas-compreg 8083:80 -n canvas`",
                   "<http://localhost:8083>"
-                ],
-                [
-                  "Service Catalog DB",
-                  "`kubectl port-forward -n components svc/service-catalog-servicecatalogmanagement-db 15432:5432`",
-                  "DBeaver, user `svccat`, DB `servicecatalog`"
                 ]
               ]
             },
             {
               "type": "p",
-              "text": "Verify the inventory serves TMF639 v5 (before step 7 it returns `[]`; after the Service Catalog is installed it lists one component and its two exposed APIs):"
+              "text": "Verify the inventory serves TMF639 v5 (returns `[]` because no component is deployed yet — correct):"
             },
             {
               "type": "code",
@@ -1029,7 +836,7 @@
             {
               "type": "code",
               "lang": "text",
-              "text": "[{\"id\":\"service-catalog-servicecatalogmanagement\",\"category\":\"ODAComponent\",\"name\":\"service-catalog-servicecatalogmanagement\",…},\n {\"id\":\"service-catalog-servicecatalogmanagement-metrics\",\"category\":\"API\",…},\n {\"id\":\"service-catalog-servicecatalogmanagement-servicecatalogmanagement-v4\",\"category\":\"API\",…}]"
+              "text": "[]"
             },
             {
               "type": "p",
@@ -1054,7 +861,7 @@
     },
     {
       "id": "recovering-after-a-reboot",
-      "number": "12",
+      "number": "11",
       "title": "Recovering after a reboot",
       "subsections": [
         {
@@ -1075,10 +882,6 @@
             },
             {
               "type": "p",
-              "text": "The Service Catalog comes back with the cluster on its own — the `components` namespace, its Postgres PVC and its `Component` all live in etcd. Check it with `kubectl get pods -n components` and `kubectl get components -n components`."
-            },
-            {
-              "type": "p",
               "text": "---"
             }
           ]
@@ -1087,7 +890,7 @@
     },
     {
       "id": "troubleshooting",
-      "number": "13",
+      "number": "12",
       "title": "Troubleshooting",
       "subsections": [
         {
@@ -1140,36 +943,6 @@
                   "`kind get clusters` fails \"Cannot connect to Podman\"",
                   "Provider not set",
                   "`$env:KIND_EXPERIMENTAL_PROVIDER=\"podman\"`"
-                ],
-                [
-                  "Component stuck `In-Progress-CompCon`, `API_ENDPOINT` empty",
-                  "Kind has no `istio-ingress` external IP, so the API operator cannot build URLs",
-                  "set `api-operator-istio.configmap.publicHostname=127.0.0.1` (step 7.2) and restart the operator"
-                ],
-                [
-                  "Component still has the old (empty) API URL after the upgrade",
-                  "The API operator caches `apiStatus` unless name/path/port/implementation changes",
-                  "change one of those fields, or restart the operator (`kubectl rollout restart deploy/api-operator-istio -n canvas`)"
-                ],
-                [
-                  "Component pod `ImagePullBackOff`",
-                  "Image not in Kind's containerd, or loaded under the wrong name",
-                  "load it as `docker.io/library/<name>:<tag>` via `ctr -n k8s.io images import` (step 7.1)"
-                ],
-                [
-                  "`curl` to the API returns 404 at `…/v4`",
-                  "The API serves collections only at `…/v4/<collection>` (e.g. `serviceSpecification`)",
-                  "call the full collection URL (step 7.5)"
-                ],
-                [
-                  "`curl` to the API returns 301",
-                  "The gateway redirects HTTP 80 to HTTPS",
-                  "forward port 443, or use `curl -L`"
-                ],
-                [
-                  "Seed Job shows `0/1` completions",
-                  "Its `istio-proxy` sidecar never exits, so the Job is never \"complete\"",
-                  "cosmetic — check the data or Job logs instead"
                 ]
               ]
             },
@@ -1183,7 +956,7 @@
     },
     {
       "id": "resetting-to-a-clean-canvas",
-      "number": "14",
+      "number": "13",
       "title": "Resetting to a clean Canvas",
       "subsections": [
         {

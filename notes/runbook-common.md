@@ -42,11 +42,11 @@ Each operator watches a different custom resource and configures a different pla
 
 The numbered paths in the diagram correspond to what you will do in this runbook:
 
-1. **Deploy a component** — you install a chart that creates a `Component` in the `components` namespace (in the 1.2.6 manual: the Service Catalog, TMFC006). The component operator sees it and creates child resources.
-2. **API exposure** — the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it. On Kind it needs `publicHostname` set (see the 1.2.6 manual, step 7.2).
+1. **Deploy a component** — you `kubectl apply` a `Component` into the `components` namespace. The component operator sees it and creates child resources.
+2. **API exposure** — the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it.
 3. **Identity** — the identity operator creates a Keycloak client so the API can be secured with OAuth2 tokens.
 4. **Inspect inventory** — the resource inventory API records what is running; you query it on `localhost:8082` via port-forward.
-5. **Reach a database** — PostgreSQL (auth data), MongoDB (service inventory) and the component's own Postgres (e.g. the Service Catalog's, `localhost:15432`) are internal-only; port-forward tunnels them to DBeaver and Compass.
+5. **Reach a database** — PostgreSQL (auth data) and MongoDB (service inventory) are internal-only; port-forward tunnels them to DBeaver and Compass.
 
 ### Why nothing has an external IP
 
@@ -101,7 +101,7 @@ The Canvas inventory **implements TMF639 Resource Inventory Management v5** — 
 
 - `canvas-postgresql` holds **Keycloak's** authentication data only.
 - `canvas-svcinv-mongodb` exists for the info service.
-- When you deploy a component, everything it owns — its Deployment, Service, PVCs and databases — lives in the `components` namespace under its own names. The Service Catalog (TMFC006) is the live example: its own Postgres StatefulSet and PVC, reached on `localhost:15432`, database `servicecatalog`.
+- When you deploy a component, everything it owns — its Deployment, Service, PVCs and databases — lives in the `components` namespace under its own names.
 
 A component that needs storage declares it in its own Helm chart or manifests. It must never write to `canvas-postgresql` or the Canvas MongoDB: those are owned by the Canvas release and will be recreated or upgraded out from under you.
 
@@ -156,12 +156,7 @@ Not a bug. The inventory projects live Kubernetes objects, and no `Component` is
 kubectl get components -A
 ```
 
-Once a component exists, `GET /resource` returns entries (the Service Catalog shows up as one `ODAComponent` resource
-plus an `API` resource per exposed API). If it is ever empty again, check that `Component` CR exists first.
-
-> [!note] A Component CR also carries a traffic-routing effect: the component operator and API operator expand it
-> into the child objects (ExposedAPI, VirtualService) that appear in the inventory and in Istio. A missing Component
-> means none of that exists.
+Once a component exists, `GET /resource` returns entries.
 
 ### Secret passwords cannot be decoded in one PowerShell line
 

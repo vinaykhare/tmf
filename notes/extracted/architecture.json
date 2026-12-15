@@ -4,7 +4,7 @@
     "Positions are percentages of the SVG viewBox so the diagram scales.",
     "Every node carries a `doc` explaining what it is and its TMF/CRD relevance,",
     "shown in the details panel when a reader clicks it.",
-    "Facts verified against the live cluster on 2026-12-15 (Canvas 1.2.6)."
+    "Facts verified against the live cluster on 2026-12-07."
   ],
   "viewBox": "0 0 1000 600",
   "layers": [
@@ -35,10 +35,9 @@
       "id": "deploy",
       "label": "1 · Deploy a component",
       "steps": [
-        "You run helm install for the component chart, which creates a Component resource in the components namespace.",
+        "You run kubectl apply with a Component resource.",
         "The component operator sees it and writes ExposedAPI, IdentityConfig and other child resources.",
         "The API operator creates a VirtualService on canvas/component-gateway.",
-        "The API operator builds each API's public URL from the istio-ingress address. On Kind that address is <pending>, so it is set with api-operator-istio.configmap.publicHostname and the operator is restarted.",
         "The identity operator creates a Keycloak client in realm odari."
       ]
     },
@@ -48,8 +47,8 @@
       "steps": [
         "A consumer sends a request that reaches istio-ingress.",
         "istio-ingress matches the VirtualService created for the component.",
-        "Istio forwards the request to the component's API Service in the components namespace — routed as-is, with no path rewrite.",
-        "The component API reads and writes its own database."
+        "Istio forwards the request to the component pod in the components namespace.",
+        "A token from Keycloak authorises the call (OAuth2)."
       ]
     },
     {
@@ -59,17 +58,16 @@
         "kubectl port-forward tunnels localhost:8082 to the resource-inventory service.",
         "The service answers TMF639 Resource Inventory queries over HTTP.",
         "It reads Component and ExposedAPI objects live from the Kubernetes API (etcd) — there is no inventory database.",
-        "With a Component deployed, GET /resource now lists it; with none, it returns an empty list."
+        "With no Component deployed, GET /resource correctly returns an empty list."
       ]
     },
     {
       "id": "db",
       "label": "4 · Reach a database",
       "steps": [
-        "Port-forward localhost:5432 to canvas-postgresql for Canvas auth data (DBeaver).",
-        "Port-forward localhost:15432 to the component's own Postgres for the Service Catalog (DBeaver).",
-        "Port-forward localhost:27017 to canvas-svcinv-mongodb for the service-inventory data (Compass).",
-        "All of these are ClusterIP-only; nothing outside the cluster can reach them directly."
+        "Port-forward localhost:5432 to canvas-postgresql for auth data (DBeaver).",
+        "Port-forward localhost:27017 to canvas-svcinv-mongodb for inventory data (Compass).",
+        "Both databases are ClusterIP-only; nothing outside the cluster can reach them directly."
       ]
     }
   ],
@@ -105,7 +103,7 @@
       "h": 52,
       "label": "Browser · DBeaver · Compass",
       "kind": "client",
-      "doc": "The clients you point at the tunnelled ports: a browser for Keycloak and the inventory API, DBeaver for PostgreSQL (both the Canvas DB on 5432 and the component DB on 15432), MongoDB Compass for the service inventory."
+      "doc": "The clients you point at the tunnelled ports: a browser for Keycloak and the inventory API, DBeaver for PostgreSQL, MongoDB Compass for the service inventory."
     },
     {
       "id": "ingress",
@@ -117,7 +115,7 @@
       "label": "istio-ingress",
       "sublabel": "LoadBalancer · <pending>",
       "kind": "infra",
-      "doc": "The Envoy gateway that fronts the mesh. Locally it reports LoadBalancer with EXTERNAL-IP <pending> because Kind has no cloud provider; this is expected and harmless. The Canvas chart's post-install hook patches it back to LoadBalancer even after you set ClusterIP. Port-forward 443 to it to reach component APIs."
+      "doc": "The Envoy gateway that fronts the mesh. Locally it reports LoadBalancer with EXTERNAL-IP <pending> because Kind has no cloud provider; this is expected and harmless. The Canvas chart's post-install hook patches it back to LoadBalancer even after you set ClusterIP."
     },
     {
       "id": "gateway",
@@ -141,7 +139,7 @@
       "label": "api-operator-istio",
       "sublabel": "watches ExposedAPI",
       "kind": "operator",
-      "doc": "Turns each ExposedAPI into an Istio VirtualService and ServiceMonitor. This is where a TMF Open API declared by a component becomes an actual route. It does not special-case apiType: mcp, unlike the Kong and APISIX variants. It builds the API URL from the istio-ingress loadBalancer status — on Kind that is empty, so set publicHostname."
+      "doc": "Turns each ExposedAPI into an Istio VirtualService and ServiceMonitor. This is where a TMF Open API declared by a component becomes an actual route. Note: it does not special-case apiType: mcp, unlike the Kong and APISIX variants."
     },
     {
       "id": "compop",
@@ -177,7 +175,7 @@
       "label": "dependentapi-operator",
       "sublabel": "watches DependentAPI",
       "kind": "operator",
-      "doc": "Resolves what a component depends on and registers it with the resource inventory, enabling API discovery between components. The SOM (TMFC007) will declare a DependentAPI on TMF633."
+      "doc": "Resolves what a component depends on and registers it with the resource inventory, enabling API discovery between components."
     },
     {
       "id": "webhook",
@@ -230,57 +228,45 @@
     {
       "id": "component",
       "layer": "node",
-      "x": 630,
-      "y": 300,
+      "x": 640,
+      "y": 310,
       "w": 200,
-      "h": 100,
+      "h": 96,
       "label": "ODA Component",
-      "sublabel": "service-catalog · TMFC006",
+      "sublabel": "ns components · not deployed yet",
       "kind": "component",
-      "doc": "The Service Catalog component (TMFC006, TMF633). A Helm chart deploying the API (Bun + Express, 2/2 with its istio-proxy sidecar), the schema/seed Jobs and its own Postgres. It declares a Component CR (ODA v1) with the ExposedAPI. Status: Complete. This is the piece you added; the SOM (TMFC007) comes next."
+      "doc": "A vendor-supplied workload plus a Component resource declaring its exposed APIs, dependent APIs and identity. Nothing is deployed here yet — kubectl get components -A returns nothing. This is the piece you will add."
     },
     {
       "id": "pg",
       "layer": "data",
-      "x": 30,
+      "x": 110,
       "y": 498,
-      "w": 200,
+      "w": 210,
       "h": 54,
       "label": "PostgreSQL",
       "sublabel": "canvas-postgresql :5432",
       "kind": "storage",
-      "doc": "Holds Keycloak's authentication data only. ClusterIP only. Reach it with port-forward to localhost:5432; user postgres, password from the canvas-postgresql secret."
+      "doc": "Holds Keycloak's authentication data. ClusterIP only. Reach it with port-forward to localhost:5432; user postgres, password from the canvas-postgresql secret."
     },
     {
       "id": "mongo",
       "layer": "data",
-      "x": 244,
+      "x": 390,
       "y": 498,
-      "w": 200,
+      "w": 220,
       "h": 54,
       "label": "MongoDB",
-      "sublabel": "canvas-svcinv-mongodb :27017",
+      "sublabel": "canvas-svcinv-mongodb :27017 (info svc)",
       "kind": "storage",
       "doc": "Service-inventory MongoDB, created by the canvas-info-service chart, not by the resource inventory. Verified to contain only the default admin/config/local databases — no Canvas data. ClusterIP only; browse with MongoDB Compass on localhost:27017."
     },
     {
-      "id": "compdb",
-      "layer": "data",
-      "x": 458,
-      "y": 498,
-      "w": 200,
-      "h": 54,
-      "label": "Component Postgres",
-      "sublabel": "component's own PVC :15432",
-      "kind": "storage",
-      "doc": "The Service Catalog's own PostgreSQL (StatefulSet + PVC in the component's chart) — NOT the Canvas database. Database servicecatalog, user svccat, schemas for TMF633 (service_specification, service_spec_relationship, ...). Reach it with port-forward to localhost:15432; the password is in the component's db Secret. Proven to persist across API pod restarts."
-    },
-    {
       "id": "etcd",
       "layer": "data",
-      "x": 672,
+      "x": 680,
       "y": 498,
-      "w": 200,
+      "w": 220,
       "h": 54,
       "label": "etcd (cluster state)",
       "sublabel": "inside kind-control-plane",
@@ -372,12 +358,6 @@
       "to": "mongo",
       "label": "info svc",
       "style": "dashed"
-    },
-    {
-      "from": "component",
-      "to": "compdb",
-      "label": "owns (own PVC)",
-      "style": "solid"
     }
   ],
   "flowPaths": {
@@ -392,7 +372,7 @@
       "ingress",
       "gateway",
       "component",
-      "compdb"
+      "keycloak"
     ],
     "inventory": [
       "pf",
@@ -402,7 +382,6 @@
     "db": [
       "pf",
       "pg",
-      "compdb",
       "mongo"
     ]
   }

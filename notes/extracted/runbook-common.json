@@ -136,11 +136,11 @@
               "type": "list",
               "ordered": true,
               "items": [
-                "**Deploy a component** — you install a chart that creates a `Component` in the `components` namespace (in the 1.2.6 manual: the Service Catalog, TMFC006). The component operator sees it and creates child resources.",
-                "**API exposure** — the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it. On Kind it needs `publicHostname` set (see the 1.2.6 manual, step 7.2).",
+                "**Deploy a component** — you `kubectl apply` a `Component` into the `components` namespace. The component operator sees it and creates child resources.",
+                "**API exposure** — the API operator turns each `ExposedAPI` into a `VirtualService` attached to `component-gateway`, so `istio-ingress` can route to it.",
                 "**Identity** — the identity operator creates a Keycloak client so the API can be secured with OAuth2 tokens.",
                 "**Inspect inventory** — the resource inventory API records what is running; you query it on `localhost:8082` via port-forward.",
-                "**Reach a database** — PostgreSQL (auth data), MongoDB (service inventory) and the component's own Postgres (e.g. the Service Catalog's, `localhost:15432`) are internal-only; port-forward tunnels them to DBeaver and Compass."
+                "**Reach a database** — PostgreSQL (auth data) and MongoDB (service inventory) are internal-only; port-forward tunnels them to DBeaver and Compass."
               ]
             }
           ]
@@ -275,7 +275,7 @@
               "items": [
                 "`canvas-postgresql` holds **Keycloak's** authentication data only.",
                 "`canvas-svcinv-mongodb` exists for the info service.",
-                "When you deploy a component, everything it owns — its Deployment, Service, PVCs and databases — lives in the `components` namespace under its own names. The Service Catalog (TMFC006) is the live example: its own Postgres StatefulSet and PVC, reached on `localhost:15432`, database `servicecatalog`."
+                "When you deploy a component, everything it owns — its Deployment, Service, PVCs and databases — lives in the `components` namespace under its own names."
               ]
             },
             {
@@ -399,11 +399,7 @@
             },
             {
               "type": "p",
-              "text": "Once a component exists, `GET /resource` returns entries (the Service Catalog shows up as one `ODAComponent` resource plus an `API` resource per exposed API). If it is ever empty again, check that `Component` CR exists first."
-            },
-            {
-              "type": "p",
-              "text": "> [!note] A Component CR also carries a traffic-routing effect: the component operator and API operator expand it > into the child objects (ExposedAPI, VirtualService) that appear in the inventory and in Istio. A missing Component > means none of that exists."
+              "text": "Once a component exists, `GET /resource` returns entries."
             }
           ]
         },

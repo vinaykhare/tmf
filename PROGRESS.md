@@ -43,9 +43,8 @@ upstream, so SOM's resource-activation step stays stubbed.
       from the `tmforum-apis` repos; Istio gateway + API-key verification; deploy to `components`; verify via
       gateway port-forward (catalog query → POST serviceOrder) and the UC003 BDD feature; update runbook +
       AGENTS.md.
-- [x] **M3 — Service Catalog component (TMFC006 / TMF633)**: split out of the mock (or build fresh) so SOM's
+- [ ] **M3 — Service Catalog component (TMFC006 / TMF633)**: split out of the mock (or build fresh) so SOM's
       catalog dependency is a real component, not a co-located path.
-      **Done 2026-12-14** — see "M1 — Service Catalog component" below and `notes/M1-outcome.md`.
 - [ ] **M4 — MCP**: FastMCP wrapper over TMF641/633 (pattern: `source/tmf-services/MCP_Resource_Inventory`),
       declare `apiType: mcp`; then the gateway decision — Istio-with-caveats vs Kong/APISIX (a Kong switch is
       also the fork-trigger for the Canvas itself).
@@ -76,29 +75,18 @@ Full procedure: notes/upgrade/M0.5-install-1.2.6.md
 New learnings vs 1.2.5: istio repo URL changed (old one 403s), --wait on istio/gateway fails on kind,
 preqrequisitechecks.istio=false replaces the ClusterIP workaround.
 
-## M1 — Service Catalog component TMFC006 / TMF633 — DONE (2026-12-14)
-Deployed to `components`, `DEPLOYMENT_STATUS: Complete`, and verified through istio-ingress:
-list, get-by-id with `reliesOn` intact, POST 201, data persists across an API pod restart.
-See `notes/M1-outcome.md` and `notes/M1-design.md`; code in `components/service-catalog/`.
-Four issues solved along the way: empty API URL on kind (publicHostname + operator restart), the
-operator caching apiStatus, the gateway not rewriting the path, and `helm upgrade` regenerating the
-Postgres password.
-
-## M1-docs — manual step + architecture diagram (2026-12-15) — DONE
-1. `notes/runbook-1.2.6.md` step 7 "Deploy the Service Catalog component (TMFC006 / TMF633)":
-   image build + load into kind (fully-qualified `docker.io/library/...`), `publicHostname` +
-   operator restart, `helm install`, verify, gateway curl, component DB access. Tail renumbered
-   8–14; "What you end up with", flows, connect table and troubleshooting updated with the
-   component facts. Mojibake (— …) repaired in both runbook files; `runbook-common.md` mirrored.
-2. `notes/extracted/architecture.json`: new `compdb` node; `component` node describes the
-   deployed Service Catalog; edges updated; all flows updated. `check_architecture.py` OK
-   (18 nodes, 15 edges, 4 flows); `resinv → etcd` kept.
-3. `M1-design.md` storage section corrected to the Postgres decision.
-All Pages JSONs rebuilt (`tools/build_runbook.py`) and served OK locally.
+## M1 — Service Catalog component TMFC006 — ROLLED BACK (2026-12-15)
+The hand-built `components/service-catalog/` (Bun+Express+Postgres) and all its docs were removed.
+Reason: TMF ships official reference charts (`tmforum-oda/reference-example-components`):
+`servicecatalogmanagement` (TMFC006) and `serviceordermanagement` (TMFC007), both on MongoDB.
+The learning goal is to follow the standard, so the official charts will be used instead.
+Cluster cleanup: `helm uninstall service-catalog -n components` (checked: no CRs / VirtualService /
+PVC / identity config left, resource-inventory back to `[]`).
 
 ## NEXT SESSION (agreed 2026-12-15)
-1. **M2 — Service Order TMFC007 / TMF641:** declare a `DependentAPI` on TMF633, implement
-   `POST /serviceOrder`, prove SOM resolves `CFS_Fiber_Broadband -> RFS_FTTH_Access`.
+1. **Service Catalog from the official TMF chart** — study the `tmforum-oda/reference-example-components`
+   repo, then plan how to deploy `servicecatalogmanagement` (TMFC006) and `serviceordermanagement` (TMFC007)
+   on our Canvas, including the spec-URL mismatch that stops the dependent-API resolution from working.
 2. Consider mirroring the component gotchas into `AGENTS.md`.
 
 ## Open items
