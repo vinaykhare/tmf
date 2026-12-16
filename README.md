@@ -20,8 +20,9 @@ Kind cluster (Windows 11 + Podman Desktop/WSL) and building ODA components on to
 | `scripts/` | Bootstrap and pre-check helpers |
 | `components/` | Our ODA components (Phase 2 work lives here) |
 | `oda-canvas/` | **Not part of this repo** — read-only upstream clone, pinned (see below) |
+| `reference-example-components/` | **Not part of this repo** — TMF's reference ODA components (source + charts), pinned (see below) |
 
-## Upstream pin (`oda-canvas/`)
+## Upstream pins
 
 `oda-canvas/` is a clone of `tmforum-oda/oda-canvas` and is deliberately gitignored. The verified state this
 workspace is built on:
@@ -29,7 +30,13 @@ workspace is built on:
 - branch `main` @ `23e0b1198414f590ba41ca6c60fe8c163429eaf1` (chart `1.2.5`, `appVersion: v1`)
 - no fork: we reference upstream directly and only fork if we must patch Canvas source
 
-`scripts/setup.ps1` re-creates the pinned clone on a fresh machine.
+`reference-example-components/` is a clone of `tmforum-oda/reference-example-components` (also gitignored):
+TMF's reference implementations of the ODA Components (Node.js microservices + MongoDB + Helm charts).
+- branch `master` @ `daf9e3ad0db51fde6c9e15ff9fec7cd2a9bfe6ee` (2026-12-14; chart `1.0.4` for
+  `ServiceCatalogManagement` TMFC006, `1.0.3` for `ServiceOrderManagement` TMFC007)
+- no fork: same read-only rule as `oda-canvas/`
+
+`scripts/setup.ps1` re-creates both pinned clones on a fresh machine.
 
 ## Quickstart
 

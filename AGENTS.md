@@ -5,6 +5,7 @@ Workspace for running the **TM Forum ODA Canvas** locally and (next phase) addin
 ## Layout
 
 - `oda-canvas/` — full clone (not shallow) of `https://github.com/tmforum-oda/oda-canvas` (branch `main`, chart `1.2.5`, `appVersion: v1`). Upstream repo docs and all code live here.
+- `reference-example-components/` — full clone (not shallow) of `https://github.com/tmforum-oda/reference-example-components` (branch `master` @ `daf9e3ad0db51fde6c9e15ff9fec7cd2a9bfe6ee`, 2026-12-14): TMF's reference ODA Component implementations (Node.js microservices + MongoDB + Helm charts). `charts/` + `source/` have the same 7 components (TMFC001/002/005/006/007/008/028); `skills/` has the `create-oda-component` skill that documents the conventions. Read-only for git, same rule as `oda-canvas/`; both are gitignored and cloned by `scripts/setup.ps1`.
 - `notes/ODA Notes.docx` — **living runbook**: the verified, step-by-step local install commands. Update it whenever a command changes. `notes/Data.xlsx` is supporting data.
 - `AGENTS.md` (this file) — workspace-level contract shared by all sessions.
 
@@ -19,7 +20,7 @@ Upstream already has, and you should read before touching that subtree:
 
 ## Workspace repo (since 2026-12-08)
 
-This workspace root is a git repo: `https://github.com/vinaykhare/tmf` (public, GPL-3.0). `oda-canvas/` is gitignored and **pinned to `23e0b1198414f590ba41ca6c60fe8c163429eaf1`** (chart 1.2.5) — the pin is recorded in `README.md` and reproduced by `scripts/setup.ps1`. Progress is logged in `PROGRESS.md`; the web runbook is served from this repo via GitHub Pages at `notes/oda-notes.html` (main branch root), so committed `notes/extracted/runbook.json` + `architecture.json` must stay in sync with their sources.
+This workspace root is a git repo: `https://github.com/vinaykhare/tmf` (public, GPL-3.0). `oda-canvas/` is gitignored and **pinned to `23e0b1198414f590ba41ca6c60fe8c163429eaf1`** (chart 1.2.5), and `reference-example-components/` is gitignored and **pinned to `daf9e3ad0db51fde6c9e15ff9fec7cd2a9bfe6ee`** — both pins are recorded in `README.md` and reproduced by `scripts/setup.ps1`. Progress is logged in `PROGRESS.md`; the web runbook is served from this repo via GitHub Pages at `notes/oda-notes.html` (main branch root), so committed `notes/extracted/runbook.json` + `architecture.json` must stay in sync with their sources.
 
 ## Local environment (verified)
 

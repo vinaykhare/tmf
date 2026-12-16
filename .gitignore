@@ -1,6 +1,7 @@
-# Upstream clone — intentionally excluded from this repo.
-# Pinned commit recorded in README.md; reproduce with scripts/setup.ps1.
+# Upstream clones - intentionally excluded from this repo.
+# Pinned commits recorded in README.md; reproduce with scripts/setup.ps1.
 oda-canvas/
+reference-example-components/
 
 # Secrets / local environment
 .env
