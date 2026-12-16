@@ -60,6 +60,8 @@ Namespace `canvas` holds the platform, `components` holds business components (t
 | Resource Inventory | `kubectl port-forward svc/resource-inventory 8082:80 -n canvas` | http://localhost:8082 |
 | MongoDB (Inventory) | `kubectl port-forward svc/canvas-svcinv-mongodb 27017:27017 -n canvas` | MongoDB Compass |
 | Mock SOM component | `kubectl port-forward svc/som-catalog-service 8085:8080 -n components` | http://localhost:8085/som-component/... |
+| Service Catalog (svcat) via ingress | `kubectl port-forward svc/istio-ingress 8443:443 -n istio-ingress` | `https://localhost:8443/svcat-servicecatalogmanagement/tmf-api/serviceCatalogManagement/v4/serviceCatalog` with `-H "Host: 127.0.0.1"` and `curl -k` (gateway redirects HTTP→HTTPS; VirtualService host is `127.0.0.1`) |
+| Service Catalog MongoDB | `kubectl exec -n components deploy/svcat-mongodb -c svcat-mongodb -- mongosh tmf` | database `tmf` |
 
 Credentials are never in plaintext. Decode them, e.g.:
 `[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-keycloak -o jsonpath="{.data.admin-password}")))`
@@ -67,6 +69,38 @@ Credentials are never in plaintext. Decode them, e.g.:
 Local artifacts you may encounter that **are not in upstream**: the namespace `components` content and the `TMFC007-ServiceOrderManagement` mock (Node.js ConfigMap + `node:18-alpine` Deployment exposing TMF633/TMF641). Upstream does not ship a SOM mock.
 
 **As of 2026-11-18 that mock is NOT deployed** — `kubectl get components -A` returns nothing and `components` holds only Istio CA configmaps. Verify before assuming any component exists; do not treat its absence as a broken checkout.
+
+## Deployed components (official TMF charts) — verified 2026-12-17
+
+Use the **official reference charts**, not hand-built components:
+`helm repo add oda-components https://tmforum-oda.github.io/reference-example-components` (per-session
+cache: `helm repo update` first). The read-only clone `reference-example-components/` is the source
+reference (pinned `daf9e3ad0db51fde6c9e15ff9fec7cd2a9bfe6ee`).
+
+- **`svcat` — Service Catalog Management TMFC006, chart `servicecatalogmanagement` 1.0.4**, installed
+  with defaults (`component.MCPServer.enabled: true`, `permissionspec.enabled: true`,
+  `processflow.enabled: false`). Component CR `svcat-servicecatalogmanagement` → **Complete**.
+  ExposedAPIs: TMF633, TMF657, TMF672, mcp (`/svcat-servicecatalogmanagement/mcp`), metrics.
+  Its own MongoDB: `svcat-mongodb` (`mongo:5.0.1`, db `tmf`). Full details: `notes/M2-servcat-official.md`.
+- **Release name ≤ 5 chars** (TMF tutorial rule; hard ceiling 7 for this chart). Kubernetes caps *named
+  ports* at 15 chars; the chart names ports `<release>-<suffix>` (longest `-mongodb`, 8). An overlong
+  release fails `helm install` with a raw API validation error. Upstream does NOT pre-validate.
+- **MCP image tag is `servicecatalogmcp:1.0.1`** (not 1.0.0). `tmforumodacanvas/*` images pull straight
+  from Docker Hub on the kind node — no `podman save/cp` dance.
+- **TMF633 base path is `/tmf-api/serviceCatalogManagement/v4/`** (source `swagger.yaml` `basePath`).
+  The source README's `serviceCatalog/v4` is a typo and 404s.
+- **Through istio-ingress**: namespace `istio-ingress` (not `canvas`), port 443 (gateway redirects
+  HTTP→HTTPS), and the VirtualService host is `127.0.0.1` (from `api-operator-istio.configmap.publicHostname=127.0.0.1`)
+  → send `-H "Host: 127.0.0.1"` with `curl.exe -sk`. Resource-inventory path is
+  `/tmf-api/resourceInventoryManagement/v5/resource` (not `/resource`).
+- **Component init Jobs** show Completed (or `1/2` while the istio-proxy sidecar is still up) — judge by
+  container log, not pod phase. The SC init job only registers the event hub listener; it seeds **no**
+  catalog data. OTLP trace export targets a collector that is not installed — silently fails, harmless.
+- **Environment issue (fixed 2026-12-16):** the `istio-ingress` pod was `ImagePullBackOff` because its
+  injected proxy has `imagePullPolicy: Always` and `registry.istio.io/release/proxyv2:1.30.3` now 403s
+  (image is already on the node). Patch to `IfNotPresent`:
+  `kubectl patch deployment istio-ingress -n istio-ingress --type=json -p '[{"op":"replace","path":"/spec/template/spec/containers/0/imagePullPolicy","value":"IfNotPresent"}]'`.
+  Lost on a gateway-chart reinstall.
 
 ## AI capabilities — where they actually live (verified on `main`)
 

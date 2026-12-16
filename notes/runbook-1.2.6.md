@@ -480,6 +480,52 @@ kind create cluster --name kind --config configs/kind-config.yaml
 
 ---
 
+## 14. Milestone 2 — official Service Catalog (TMFC006)
+
+Now deploy the official TMF Service Catalog Management component on top of the Canvas. The full
+walkthrough (chart facts, every verification gate, gotchas) is in
+[`notes/M2-servcat-official.md`](M2-servcat-official.md); the essential steps are:
+
+```powershell
+$env:KIND_EXPERIMENTAL_PROVIDER = "podman"
+helm repo add oda-components https://tmforum-oda.github.io/reference-example-components
+helm repo update oda-components
+helm install svcat oda-components/servicecatalogmanagement -n components --version 1.0.4
+```
+
+- **Release name ≤ 5 chars** (`svcat`). The chart names its ports `<release>-<suffix>` and Kubernetes caps named ports at 15 characters; TMF's Canvas tutorial documents the safe maximum as 5.
+- **No `--set` overrides** — defaults: MCP server **on**, TMF672 permissionspec on, TMF701 processflow off.
+- Defaults also enable OTLP trace export to a collector that is not installed here — harmless.
+
+Verify (all must pass):
+
+```powershell
+kubectl get pods -n components                       # svcat-* pods 2/2 Running; init Jobs Completed
+kubectl get component svcat-servicecatalogmanagement -n components   # STATUS Complete
+kubectl get exposedapi -n components                 # 4 svcat APIs (TMF633, TMF657, TMF672, mcp)
+kubectl get virtualservice -n components             # 4 VirtualServices
+```
+
+Live API check through the ingress gateway. The Canvas `publicHostname` is `127.0.0.1` and the
+`component-gateway` redirects HTTP → HTTPS, so forward 443 and send `Host: 127.0.0.1`:
+
+```powershell
+kubectl port-forward svc/istio-ingress 8443:443 -n istio-ingress
+# in a second shell:
+curl.exe -sk -H "Host: 127.0.0.1" "https://localhost:8443/svcat-servicecatalogmanagement/tmf-api/serviceCatalogManagement/v4/serviceCatalog"
+```
+
+- The TMF633 base path is `/tmf-api/serviceCatalogManagement/v4/` (from the source `swagger.yaml`). The source README's `serviceCatalog/v4` is a typo.
+- POST a `serviceSpecification` to see the record persist in the component's MongoDB (`tmf` database).
+- Resource inventory (`resource-inventory` service, TMF639 v5) now lists `svcat-servicecatalogmanagement`: `curl http://localhost:8082/tmf-api/resourceInventoryManagement/v5/resource` after forwarding 8082:80.
+
+[!warn] If the `istio-ingress` pod is stuck in `ImagePullBackOff` after the machine restarts, its
+`imagePullPolicy: Always` re-pulls `registry.istio.io/release/proxyv2:1.30.3`, which now returns 403.
+The image is already on the node - patch the ingress Deployment to `IfNotPresent`:
+`kubectl patch deployment istio-ingress -n istio-ingress --type=json -p '[{"op":"replace","path":"/spec/template/spec/containers/0/imagePullPolicy","value":"IfNotPresent"}]'`.
+
+---
+
 ## Appendix: upstream references
 
 - Installation README (1.2.6): `oda-canvas/installation/README.md` — generic flow and the kind-specific
