@@ -3,6 +3,9 @@
 oda-canvas/
 reference-example-components/
 
+# Locally pulled charts (runbook step 15, Istio has no clone): helm pull --untardir .\charts-local
+charts-local/
+
 # Secrets / local environment
 .env
 *.pem

@@ -96,6 +96,11 @@ helm repo update
 > [!note] Helm's repo cache lives under `%TEMP%\<session>\helm\repository` in this environment and is
 > **per session**. A fresh terminal must run `helm repo update` before `helm search` returns anything.
 
+[!why] The Helm repos are the **default install path** — they serve TMF's published chart artefacts.
+The pinned clones (`oda-canvas/`, `reference-example-components/`) are the reference/reading copy and
+the path to take only when you want to **customise the TMF out-of-the-box config** (edit a chart or
+override its values locally). See step 15.
+
 Confirm the chart is visible:
 
 ```powershell
@@ -154,6 +159,14 @@ istio-ingress   LoadBalancer   10.96.79.36    <pending>     15021:31616/TCP,80:3
 > [!check] `EXTERNAL-IP <pending>` on `LoadBalancer` is **expected** on kind and is **not** a failure. Kind
 > has no cloud load balancer. You reach everything through `kubectl port-forward`.
 
+[!note] **Customising Istio (no local clone exists).** Istio charts are not part of the `oda-canvas/`
+clone - they are remote charts. To modify one, pull it into a local directory first (e.g.
+`helm pull istio/gateway --version 1.30.3 --untar --untardir .\charts-local`), then install from that
+directory; or override values with `--set` / `-f` on the repo chart. For example the image-pull policy
+of the ingress proxy can be persisted with
+`helm upgrade istio-ingress istio/gateway -n istio-ingress --reuse-values --set imagePullPolicy=IfNotPresent`
+(the chart template renders `imagePullPolicy`; without it the injected proxy defaults to `Always`).
+
 ---
 
 ## 5. Install the ODA Canvas 1.2.6
@@ -180,6 +193,43 @@ What each flag does and why:
 > [!why] The `preqrequisitechecks.istio=false` route is preferred over mutating the `istio-ingress` Service to
 > `ClusterIP`. Both pass the check; skipping the check leaves the platform's own state untouched and is what the
 > chart author documents for kind.
+
+### Customising the Canvas from the local clone
+
+To change the Canvas OOTB config or a chart template, install from the pinned `oda-canvas/` clone instead
+of the Helm repo. The umbrella chart depends on its sibling subcharts by relative path, so vendor them first
+(the `charts/` folder is gitignored — the clone stays clean, but it only exists after this step):
+
+```powershell
+helm dependency build .\oda-canvas\charts\canvas-oda
+```
+
+Then install from the local path — the same flags as above, minus `--version` (the version comes from the
+chart's `Chart.yaml`), and add `-f` for your overrides:
+
+```powershell
+helm install canvas .\oda-canvas\charts\canvas-oda -n canvas --create-namespace `
+    --set preqrequisitechecks.istio=false `
+    --set=canvas-vault.enabled=false `
+    --set=secretsmanagement-operator.enabled=false `
+    --timeout 15m
+```
+
+To change an existing release instead, upgrade it from the same path:
+
+```powershell
+helm upgrade canvas .\oda-canvas\charts\canvas-oda -n canvas `
+    --reuse-values -f .\my-canvas-values.yaml --timeout 15m
+```
+
+[!warn] A local-chart `helm upgrade` **replaces** the live values with the chart's `values.yaml` plus your
+`-f` file unless you pass **`--reuse-values`**. This cluster's release carries
+`api-operator-istio.configmap.publicHostname=127.0.0.1` (the VirtualServices are built from it) and the
+three local flags from the install — without `--reuse-values` they revert to the chart defaults.
+
+[!note] `helm dependency build` fetches the one non-local dependency (`keycloak` from the bitnami repo), so
+the repos from step 3 must still be added and updated. Edit `oda-canvas/charts/canvas-oda/values.yaml` or
+pass a separate `-f` file — never commit local edits to the clone (it is a pinned read-only upstream copy).
 
 ---
 
@@ -519,10 +569,94 @@ curl.exe -sk -H "Host: 127.0.0.1" "https://localhost:8443/svcat-servicecatalogma
 - POST a `serviceSpecification` to see the record persist in the component's MongoDB (`tmf` database).
 - Resource inventory (`resource-inventory` service, TMF639 v5) now lists `svcat-servicecatalogmanagement`: `curl http://localhost:8082/tmf-api/resourceInventoryManagement/v5/resource` after forwarding 8082:80.
 
+### Customising the Service Catalog from the local clone
+
+The chart in the pinned clone has no external dependencies, so you can install straight from the directory.
+This is the path to take when you want to change TMF's out-of-the-box config — edit `values.yaml` in the
+clone, or keep the clone untouched and pass a separate `-f` file:
+
+```powershell
+# fresh install from the local chart (same release name svcat, still <= 5 chars)
+helm install svcat .\reference-example-components\charts\ServiceCatalogManagement -n components
+
+# or with your overrides in a file (recommended: keep the clone clean)
+helm install svcat .\reference-example-components\charts\ServiceCatalogManagement -n components -f .\my-svcat-values.yaml
+
+# or upgrade the already-installed release in place
+helm upgrade svcat .\reference-example-components\charts\ServiceCatalogManagement -n components -f .\my-svcat-values.yaml
+```
+
+`my-svcat-values.yaml` only needs the keys you change; everything else falls back to the chart's defaults.
+The chart README documents the switches — e.g.:
+
+```yaml
+component:
+  MCPServer:
+    enabled: false        # turn the MCP server off (default: on)
+  apipolicy:
+    rateLimit:
+      enabled: true       # gateway rate limit (default: off)
+      limit: "60"
+      interval: "pm"
+permissionspec:
+  enabled: false          # use TMF669 Party Role instead of TMF672 (default: TMF672)
+processflow:
+  enabled: true           # enable the optional TMF701 Process Flow API (default: off)
+mongodb:
+  database: tmf_custom    # database name in the component's own MongoDB (default: tmf)
+```
+
+Or pass the same keys inline with `--set`:
+`helm upgrade svcat .\reference-example-components\charts\ServiceCatalogManagement -n components --reuse-values --set component.MCPServer.enabled=false`.
+
 [!warn] If the `istio-ingress` pod is stuck in `ImagePullBackOff` after the machine restarts, its
 `imagePullPolicy: Always` re-pulls `registry.istio.io/release/proxyv2:1.30.3`, which now returns 403.
 The image is already on the node - patch the ingress Deployment to `IfNotPresent`:
 `kubectl patch deployment istio-ingress -n istio-ingress --type=json -p '[{"op":"replace","path":"/spec/template/spec/containers/0/imagePullPolicy","value":"IfNotPresent"}]'`.
+
+---
+
+## 15. Customising the TMF OOTB config (local clone)
+
+The runbook installs from the Helm repos by default — those serve TMF's published chart artefacts.
+If you want to **customise the TMF out-of-the-box config** (edit a chart or override its values), install
+from the pinned local clones instead. Everything the default path needs still applies (same flags, same
+namespaces); only the chart argument changes from `<repo>/<chart>` to a local directory.
+
+| Layer | Local clone | Chart path | Notes |
+|---|---|---|---|
+| Istio | none (remote chart) | `helm pull istio/gateway --version 1.30.3 --untar --untardir .\charts-local` | no clone exists; pull to a local dir, then install from it or use `--set`/`-f` |
+| ODA Canvas | `oda-canvas/` | `.\oda-canvas\charts\canvas-oda` | run `helm dependency build` first (vendors the sibling subcharts) |
+| Service Catalog | `reference-example-components/` | `.\reference-example-components\charts\ServiceCatalogManagement` | no dependencies; install/upgrade directly or use `-f` |
+
+**ODA Canvas from the local clone**
+
+```powershell
+helm dependency build .\oda-canvas\charts\canvas-oda
+helm upgrade canvas .\oda-canvas\charts\canvas-oda -n canvas --reuse-values -f .\my-canvas-values.yaml --timeout 15m
+```
+
+**Service Catalog from the local clone**
+
+```powershell
+helm upgrade svcat .\reference-example-components\charts\ServiceCatalogManagement -n components -f .\my-svcat-values.yaml
+```
+
+**Istio (no local clone)**
+
+```powershell
+helm pull istio/gateway --version 1.30.3 --untar --untardir .\charts-local
+helm upgrade istio-ingress .\charts-local\gateway -n istio-ingress --reuse-values
+```
+
+[!warn] `--reuse-values` matters on the Canvas release: this cluster stores
+`api-operator-istio.configmap.publicHostname=127.0.0.1` (the VirtualServices are built from it) plus the
+three local install flags. A local-chart `helm upgrade` without `--reuse-values` reverts them to the chart
+defaults. For the Service Catalog release the stored values are just the defaults, so `-f` is enough.
+
+More detail per chapter: step 4 (Istio note), step 5 (Canvas local-clone block), step 14 (Service Catalog
+local-clone block). The clones stay clean: `charts/` inside `oda-canvas/charts/canvas-oda` is gitignored,
+and overrides should live in a separate `-f` file — never commit local edits to the pinned upstream copy.
 
 ---
 

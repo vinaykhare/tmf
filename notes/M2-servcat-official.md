@@ -60,6 +60,32 @@ helm install svcat oda-components/servicecatalogmanagement -n components --versi
 
 No `--set` overrides. Do **not** add `--wait` (istio sidecar startup makes it flaky); poll instead.
 
+## Customising the OOTB config (local clone)
+
+To change TMF's out-of-the-box config, install/upgrade from the pinned clone's chart directory instead of
+the Helm repo — it has no dependencies (no `helm dependency build` needed). Keep the clone clean: put
+overrides in a separate `-f` file.
+
+```powershell
+helm install svcat .\reference-example-components\charts\ServiceCatalogManagement -n components -f .\my-svcat-values.yaml
+helm upgrade svcat .\reference-example-components\charts\ServiceCatalogManagement -n components -f .\my-svcat-values.yaml
+```
+
+Example overrides (chart README switches):
+
+```yaml
+component:
+  MCPServer:
+    enabled: false            # default on
+permissionspec:
+  enabled: false              # TMF669 Party Role instead of TMF672 (default on = TMF672)
+processflow:
+  enabled: true               # optional TMF701 Process Flow API (default off)
+```
+
+The published `servicecatalogmanagement-1.0.4.tgz` and this clone's chart are content-identical except
+`Chart.yaml` packaging (comments stripped, field order) — verified 2026-12-17.
+
 ## Verification gates
 
 | # | Gate | Command | Pass condition |

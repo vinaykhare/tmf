@@ -82,6 +82,13 @@ reference (pinned `daf9e3ad0db51fde6c9e15ff9fec7cd2a9bfe6ee`).
   `processflow.enabled: false`). Component CR `svcat-servicecatalogmanagement` → **Complete**.
   ExposedAPIs: TMF633, TMF657, TMF672, mcp (`/svcat-servicecatalogmanagement/mcp`), metrics.
   Its own MongoDB: `svcat-mongodb` (`mongo:5.0.1`, db `tmf`). Full details: `notes/M2-servcat-official.md`.
+- **Customising the TMF OOTB config → local clone** (runbook step 15): Service Catalog has no chart
+  dependencies — `helm upgrade svcat .\reference-example-components\charts\ServiceCatalogManagement -n components -f .\my-values.yaml`;
+  Canvas needs `helm dependency build .\oda-canvas\charts\canvas-oda` first (vendors `charts/`, gitignored)
+  then `helm upgrade canvas .\oda-canvas\charts\canvas-oda -n canvas --reuse-values -f …` — always pass
+  `--reuse-values` or the live `publicHostname=127.0.0.1` and local flags revert to defaults. Istio has no
+  local clone: `helm pull istio/gateway --version 1.30.3 --untar` or `--set`/`-f`. Put overrides in a `-f`
+  file; never edit the pinned clones.
 - **Release name ≤ 5 chars** (TMF tutorial rule; hard ceiling 7 for this chart). Kubernetes caps *named
   ports* at 15 chars; the chart names ports `<release>-<suffix>` (longest `-mongodb`, 8). An overlong
   release fails `helm install` with a raw API validation error. Upstream does NOT pre-validate.
