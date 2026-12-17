@@ -84,8 +84,9 @@
               "text": "[wsl2]\nmemory=8GB\nprocessors=8"
             },
             {
-              "type": "p",
-              "text": "> [!why] `podman machine list` reports a stale `2GiB` for the VM. It is wrong — the VM takes the value from > `.wslconfig`. Trust `free -m` inside the machine, not Podman's metadata. With less than ~7 GB the Canvas > pods get evicted under load."
+              "type": "callout",
+              "kind": "why",
+              "text": "`podman machine list` reports a stale `2GiB` for the VM. It is wrong — the VM takes the value from `.wslconfig`. Trust `free -m` inside the machine, not Podman's metadata. With less than ~7 GB the Canvas pods get evicted under load."
             },
             {
               "type": "p",
@@ -118,12 +119,14 @@
               "text": "NAME                 STATUS   ROLES           AGE   VERSION\nkind-control-plane   Ready    control-plane   1m    v1.29.2"
             },
             {
-              "type": "p",
-              "text": "> [!warn] **`podman machine start` does NOT start the Kind node.** It starts the WSL distros and the Podman > engine; the `kind-control-plane` container stays `Exited` after a reboot. Always follow with > `podman start kind-control-plane` (if the cluster already exists) and poll `kubectl get nodes` until `Ready`. > `kind get clusters` will print `kind` even when the node is down — it is not a health check."
+              "type": "callout",
+              "kind": "warn",
+              "text": "**`podman machine start` does NOT start the Kind node.** It starts the WSL distros and the Podman engine; the `kind-control-plane` container stays `Exited` after a reboot. Always follow with `podman start kind-control-plane` (if the cluster already exists) and poll `kubectl get nodes` until `Ready`. `kind get clusters` will print `kind` even when the node is down — it is not a health check."
             },
             {
-              "type": "p",
-              "text": "> [!note] `KIND_EXPERIMENTAL_PROVIDER=podman` is per-shell. Without it, `kind`/`kubectl` fail with > `Cannot connect to Podman`. The banner `using podman due to KIND_EXPERIMENTAL_PROVIDER` on stderr is **not** > an error."
+              "type": "callout",
+              "kind": "note",
+              "text": "`KIND_EXPERIMENTAL_PROVIDER=podman` is per-shell. Without it, `kind`/`kubectl` fail with `Cannot connect to Podman`. The banner `using podman due to KIND_EXPERIMENTAL_PROVIDER` on stderr is **not** an error."
             },
             {
               "type": "p",
@@ -151,12 +154,14 @@
               "text": "helm repo add istio https://blob.istio.io/istio-release/charts\nhelm repo add jetstack https://charts.jetstack.io\nhelm repo add bitnami https://charts.bitnami.com/bitnami\nhelm repo add oda-canvas https://tmforum-oda.github.io/oda-canvas\nhelm repo update"
             },
             {
-              "type": "p",
-              "text": "> [!warn] The **old** Istio chart repo `https://istio-release.storage.googleapis.com/charts` now returns > **403 Forbidden** — it has been retired. Use `https://blob.istio.io/istio-release/charts` (this is what the > 1.2.6 `installation/README.md` documents). If you copy an older guide, `istio/base` will fail to resolve."
+              "type": "callout",
+              "kind": "warn",
+              "text": "The **old** Istio chart repo `https://istio-release.storage.googleapis.com/charts` now returns **403 Forbidden** — it has been retired. Use `https://blob.istio.io/istio-release/charts` (this is what the 1.2.6 `installation/README.md` documents). If you copy an older guide, `istio/base` will fail to resolve."
             },
             {
-              "type": "p",
-              "text": "> [!note] Helm's repo cache lives under `%TEMP%\\<session>\\helm\\repository` in this environment and is > **per session**. A fresh terminal must run `helm repo update` before `helm search` returns anything."
+              "type": "callout",
+              "kind": "note",
+              "text": "Helm's repo cache lives under `%TEMP%\\<session>\\helm\\repository` in this environment and is **per session**. A fresh terminal must run `helm repo update` before `helm search` returns anything."
             },
             {
               "type": "callout",
@@ -226,12 +231,14 @@
               "text": "NAME                              READY   STATUS    RESTARTS   AGE\nistio-ingress-57f4d58466-6p26z    1/1     Running   0          30s\n\nNAME            TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)\nistio-ingress   LoadBalancer   10.96.79.36    <pending>     15021:31616/TCP,80:31034/TCP,443:31869/TCP"
             },
             {
-              "type": "p",
-              "text": "> [!warn] **Never use `--wait` on `istio/gateway` on kind.** The readiness gate includes the Service > `ExternalIP`, which kind never assigns. `--wait` waits the full timeout (we measured 10m10s) and then marks > the release **`failed`** — even though the pod is `1/1 Running` and healthy the whole time. Drop `--wait` > and verify the pod yourself. If you already hit this, `helm uninstall istio-ingress -n istio-ingress` and > reinstall without `--wait`."
+              "type": "callout",
+              "kind": "warn",
+              "text": "**Never use `--wait` on `istio/gateway` on kind.** The readiness gate includes the Service `ExternalIP`, which kind never assigns. `--wait` waits the full timeout (we measured 10m10s) and then marks the release **`failed`** — even though the pod is `1/1 Running` and healthy the whole time. Drop `--wait` and verify the pod yourself. If you already hit this, `helm uninstall istio-ingress -n istio-ingress` and reinstall without `--wait`."
             },
             {
-              "type": "p",
-              "text": "> [!check] `EXTERNAL-IP <pending>` on `LoadBalancer` is **expected** on kind and is **not** a failure. Kind > has no cloud load balancer. You reach everything through `kubectl port-forward`."
+              "type": "callout",
+              "kind": "check",
+              "text": "`EXTERNAL-IP <pending>` on `LoadBalancer` is **expected** on kind and is **not** a failure. Kind has no cloud load balancer. You reach everything through `kubectl port-forward`."
             },
             {
               "type": "callout",
@@ -293,8 +300,9 @@
               ]
             },
             {
-              "type": "p",
-              "text": "> [!why] The `preqrequisitechecks.istio=false` route is preferred over mutating the `istio-ingress` Service to > `ClusterIP`. Both pass the check; skipping the check leaves the platform's own state untouched and is what the > chart author documents for kind."
+              "type": "callout",
+              "kind": "why",
+              "text": "The `preqrequisitechecks.istio=false` route is preferred over mutating the `istio-ingress` Service to `ClusterIP`. Both pass the check; skipping the check leaves the platform's own state untouched and is what the chart author documents for kind."
             }
           ]
         },
@@ -370,8 +378,9 @@
               "text": "NAME                                                READY   STATUS\napi-operator-istio-…                                1/1     Running\ncanvas-compreg-…                                    1/1     Running     <- new in 1.2.6\ncanvas-depapi-op-…                                  1/1     Running\ncanvas-info-service-…                               1/1     Running\ncanvas-keycloak-0                                   1/1     Running\ncanvas-pdb-management-operator-…  (x2)              1/1     Running\ncanvas-postgresql-0                                 1/1     Running\ncanvas-resource-inventory-…                         1/1     Running\ncanvas-smanop-…                                     0/1     CreateContainerConfigError\ncanvas-svcinv-mongodb-…                             1/1     Running\ncompcrdwebhook-…                                    1/1     Running\ncomponent-operator-…                                1/1     Running\nidentityconfig-operator-keycloak-…                  2/2     Running\n… (plus 3 Completed hook/job pods)"
             },
             {
-              "type": "p",
-              "text": "> [!check] **One unhealthy pod is expected:** `canvas-smanop` in `CreateContainerConfigError`. It is the > secrets-management operator, which needs the Vault we disabled. It is idle and blocks nothing. Do not chase it."
+              "type": "callout",
+              "kind": "check",
+              "text": "**One unhealthy pod is expected:** `canvas-smanop` in `CreateContainerConfigError`. It is the secrets-management operator, which needs the Vault we disabled. It is idle and blocks nothing. Do not chase it."
             },
             {
               "type": "p",
@@ -900,8 +909,9 @@
               "text": "[System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String((kubectl get secret -n canvas canvas-keycloak -o jsonpath=\"{.data.admin-password}\")))"
             },
             {
-              "type": "p",
-              "text": "> [!note] The Resource Inventory API is **TMF639** and is a read-through projection over the Kubernetes API — > it lists `Component` and `ExposedAPI` objects and returns `[]` when none exist. It does **not** use the > MongoDB instance; that belongs to the canvas-info-service (TMF638 Service Inventory), a different API."
+              "type": "callout",
+              "kind": "note",
+              "text": "The Resource Inventory API is **TMF639** and is a read-through projection over the Kubernetes API — it lists `Component` and `ExposedAPI` objects and returns `[]` when none exist. It does **not** use the MongoDB instance; that belongs to the canvas-info-service (TMF638 Service Inventory), a different API."
             },
             {
               "type": "p",
@@ -929,8 +939,9 @@
               "text": "podman machine start\npodman start kind-control-plane\nkubectl get nodes         # poll until Ready (~60 s; Keycloak is slowest)"
             },
             {
-              "type": "p",
-              "text": "> [!warn] Do **not** re-run `helm install` after a restart. The release already exists; a second install fails. > Pods churn briefly (2–5 restarts) while the cluster settles; they return to `1/1` within about a minute."
+              "type": "callout",
+              "kind": "warn",
+              "text": "Do **not** re-run `helm install` after a restart. The release already exists; a second install fails. Pods churn briefly (2–5 restarts) while the cluster settles; they return to `1/1` within about a minute."
             },
             {
               "type": "p",
@@ -1024,8 +1035,9 @@
               "text": "kind delete cluster --name kind\npodman volume prune -f\npodman system prune -af\n$env:KIND_EXPERIMENTAL_PROVIDER=\"podman\"\nkind create cluster --name kind --config configs/kind-config.yaml"
             },
             {
-              "type": "p",
-              "text": "> [!warn] `kind delete cluster` removes the node and its data volume. Anything running inside the Canvas is > lost. Snapshots of a previous cluster (objects, CRDs, release manifests) can be taken first with > `kubectl get all,cm,secret,pvc -A -o yaml` and `kubectl get crd -o yaml`, but **rendered secrets in those > dumps are real credentials** — never commit them to a public repo."
+              "type": "callout",
+              "kind": "warn",
+              "text": "`kind delete cluster` removes the node and its data volume. Anything running inside the Canvas is lost. Snapshots of a previous cluster (objects, CRDs, release manifests) can be taken first with `kubectl get all,cm,secret,pvc -A -o yaml` and `kubectl get crd -o yaml`, but **rendered secrets in those dumps are real credentials** — never commit them to a public repo."
             },
             {
               "type": "p",

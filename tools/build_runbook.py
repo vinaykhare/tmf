@@ -89,7 +89,22 @@ def parse_blocks(lines):
                            "text": "\n".join(buf).rstrip("\n")})
             continue
 
-        # Callout: [!kind] rest-of-line
+        # Callout: [!kind] rest-of-line, or blockquote form "> [!kind] ..."
+        # (GitHub-flavoured markdown callout; continuation lines start with ">").
+        if stripped.startswith(">"):
+            mq = re.match(r"^\[!(\w+)\]\s*(.*)$", stripped[1:].lstrip())
+            if mq and mq.group(1).lower() in CALLOUT_KINDS:
+                kind = mq.group(1).lower()
+                parts = [mq.group(2).strip()] if mq.group(2).strip() else []
+                i += 1
+                while i < n and lines[i].strip().startswith(">"):
+                    part = lines[i].strip()[1:].strip()
+                    if part:
+                        parts.append(part)
+                    i += 1
+                blocks.append({"type": "callout", "kind": kind,
+                               "text": " ".join(parts)})
+                continue
         m = re.match(r"^\[!(\w+)\]\s*(.*)$", stripped)
         if m and m.group(1).lower() == "arch":
             # A marker, not prose: the page renders the interactive
