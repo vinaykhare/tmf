@@ -160,3 +160,61 @@ gateway chart is reinstalled. Documented in the runbook chapter 14 warning and i
 - `istio-ingress` Service is in namespace `istio-ingress` (not `canvas`), type `LoadBalancer`/`<pending>`
   (settled cosmetic fact).
 - Helm repo cache is per-session: run `helm repo update` (or `helm repo add oda-components …`) first.
+
+## Catalog data — CFS / RFS and decomposition (verified 2026-12-17)
+
+All calls go through the ingress gateway (`kubectl port-forward svc/istio-ingress 8443:443 -n istio-ingress`,
+`https://localhost:8443/...` with `-H "Host: 127.0.0.1"` and `curl.exe -sk`). Base path:
+`/svcat-servicecatalogmanagement/tmf-api/serviceCatalogManagement/v4`.
+
+### TMF633 object model in this image (from `swagger.yaml`)
+
+| Resource | Key fields |
+|---|---|
+| `serviceSpecification` | `name` (required), `description`, `isBundle`, `lifecycleStatus`, `version`, `validFor`, `@type`/`@baseType`/`@schemaLocation` |
+| `serviceCandidate` | `name` + `serviceSpecification` (required), `category[]`, `lifecycleStatus`, `version` |
+| `serviceCategory` | `name` (required), `isRoot`, `parentId`, `category[]`, `serviceCandidate[]` |
+| `serviceCatalog` | `name` (required), `category[]`, `lifecycleStatus`, `version` |
+
+Relationship: **specification → candidate → category → catalog**. CFS/RFS are both `serviceSpecification`s.
+`@type` is a free string in this schema (no enum) — it can carry the CFS/RFS marker (`@type: "CFS"` /
+`"RFS"` was accepted and persisted). `isBundle: true` marks a CFS bundle.
+
+### What works / what is broken in image `servicecatalogapi:1.0.0`
+
+- **POST (create) and GET (list, by id) work.**
+- **PATCH and DELETE are broken** (upstream bug): `swaggerUtils.getResourceId is not a function` — the
+  services call it but `swaggerUtils.js` does not export it; the error handler then throws
+  `ERR_HTTP_INVALID_STATUS_CODE`, giving HTTP 500/503.
+- **No `serviceSpecRelationship`** in this trimmed swagger (the official TMF633 v4 spec has it, with
+  `relationshipType`, `role`, `@referredType`). `strict_schema: true` rejects it with
+  `400 Property: serviceSpecRelationship not allowed in resource`. **So decomposition rules cannot be
+  modelled through the API of this image.**
+- **`importJob` / `exportJob`** exist as API paths but only store a document — no import engine.
+- Workaround to change/delete a record: MongoDB directly
+  `kubectl exec -n components deploy/svcat-mongodb -c svcat-mongodb -- mongosh tmf --eval 'db.ServiceSpecification.deleteOne({id:"…"})'`,
+  or recreate the record. (Bypasses the API; fine for local learning.)
+
+### Demo catalog created 2026-12-17 (live in `tmf` DB)
+
+| Resource | Name | id |
+|---|---|---|
+| serviceSpecification (RFS) | `RFS_FTTH_Access` (`@type: "RFS"`, `isBundle: false`) | `7c226033-c1f8-414a-a66e-05ea5c70ab42` |
+| serviceSpecification (CFS) | `CFS_Fiber_Broadband` (`@type: "CFS"`, `isBundle: true`) | `1d878ca6-fb35-4375-9817-ac9f3829013c` |
+| serviceCategory | `Fiber Services` | `de6d2d26-4b22-4afd-8b3c-9469f5d395a0` |
+| serviceCandidate | `CFS_Fiber_Broadband candidate` → spec CFS, category Fiber Services | `8c21a76b-1fa7-49c0-9289-2824cdc6bfe2` |
+| serviceCatalog | `Service Catalog` → category Fiber Services | `16bbea08-3289-4157-bc80-d9d3b00e670f` |
+
+### Getting true decomposition via the local clone
+
+The official image is a trimmed reference implementation. To support real decomposition
+(`serviceSpecRelationship` CFS → RFS), customise from the local clone (step 15):
+
+1. Add `serviceSpecRelationship` (`ServiceSpecRelationship` definition from the official TMF633 v4
+   spec) to `source/ServiceCatalogManagement/serviceCatalogMicroservice/implementation/api/swagger.yaml`,
+   or set `strict_schema: false` in `implementation/config.json` to let extra fields through (not
+   recommended — validation off).
+2. Build the API image with the change and point the chart at it, or run the service from the clone.
+3. Upgrade the release from the local clone (`helm upgrade svcat .\reference-example-components\charts\ServiceCatalogManagement ...`).
+
+Alternatively wait for the next official chart/image, or use the SOM (TMFC007) for the decomposition flow.

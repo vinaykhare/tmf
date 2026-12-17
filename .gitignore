@@ -18,6 +18,7 @@ notes/upgrade/upgrade-values.yaml
 node_modules/
 build/
 target/
+__pycache__/
 
 # OS / editor noise
 .DS_Store

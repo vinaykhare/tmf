@@ -30,6 +30,12 @@ Windows 11 + Podman Desktop (WSL backend) + Kind + Podman provider. Tools on PAT
 - **`podman machine start` does NOT start the Kind cluster.** It starts two WSL distros (`podman-machine-default`, `podman-net-usermode`) and the engine, but `kind-control-plane` stays `Exited`. `kind get clusters` still prints `kind`, so the cluster *looks* present while `kubectl` gets connection refused on `127.0.0.1:53680`. Always follow with:
   `podman start kind-control-plane` then poll `kubectl get nodes` until `Ready`.
 - Cluster data survives restarts (node AGE keeps incrementing; Helm releases stay `deployed`). Do **not** re-run installs — only restart the node.
+- **After a host reboot, WSL user-mode networking can come up broken** (seen 2026-12-17):
+  `podman machine start` fails with `error setting up user-mode networking: ... wsl -u root -d podman-net-usermode bash failed: exit status 3`
+  (the helper script exits 3 when `ip route show default` is empty in that distro); and if the machine does start,
+  pods land in `ImagePullBackOff`/`ErrImagePull` with `lookup registry-1.docker.io ... i/o timeout` (VM DNS dead).
+  Fix: `wsl --shutdown`, wait ~5 s, then `podman machine start` → `podman start kind-control-plane` → poll `kubectl get nodes`.
+  Verify DNS with `podman machine ssh "getent hosts registry-1.docker.io"`. Data survives.
 - After the node starts, pods churn briefly (2-5 restarts, some `0/1`) and settle to `1/1` in ~60s. Keycloak is slowest.
 - `podman machine list` / `machine inspect` report **stale** `MEMORY 2GiB` and `CPUS 4`. The VM actually gets ~7.75 GiB (`free -m` → 7942 MB) and 8 CPUs, taken from `%USERPROFILE%\.wslconfig` (`[wsl2]` / `memory=8GB`). Trust `.wslconfig` + `free -m`, not Podman's metadata.
 - kubectl context is `kind-kind`.

@@ -508,6 +508,9 @@ kubectl get nodes         # poll until Ready (~60 s; Keycloak is slowest)
 | `password authentication failed for user "bn_keycloak"` on reinstall | Old PVC reused | delete the release and `data-canvas-postgresql-0`, reinstall |
 | `kubectl` connection refused on `127.0.0.1:53680` | Kind node not running | `podman start kind-control-plane` |
 | `kind get clusters` fails "Cannot connect to Podman" | Provider not set | `$env:KIND_EXPERIMENTAL_PROVIDER="podman"` |
+| `podman machine start` → `error setting up user-mode networking: ... wsl -u root -d podman-net-usermode bash failed: exit status 3` | The usermode-networking WSL distro has no default route after a host reboot (script exits 3 when `ip route show default` is empty) | `wsl --shutdown`, wait a few seconds, then `podman machine start` + `podman start kind-control-plane` (distro data persists) |
+| Pods stuck `ImagePullBackOff` / `ErrImagePull` with `lookup registry-1.docker.io ... i/o timeout` | Podman VM DNS broken after a machine restart | Same: `wsl --shutdown` then restart the machine and node. Check with `podman machine ssh "getent hosts registry-1.docker.io"` |
+| `DELETE` or `PATCH` on a TMF633 resource → 500/503 | Upstream bug in the official `servicecatalogapi:1.0.0` image: `swaggerUtils.getResourceId is not a function` (the function is not exported) | Create (POST) and read (GET) work. Change a record by editing the `tmf` MongoDB directly (`kubectl exec -n components deploy/svcat-mongodb -c svcat-mongodb -- mongosh tmf`), or recreate it |
 
 ---
 
